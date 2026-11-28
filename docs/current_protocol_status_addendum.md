@@ -22,7 +22,7 @@ In this project, “full 28-label” means the complete 28-label classifier setu
 
 The six configurations were each trained with the five fixed seeds (42, 7, 99, 123, 1234), for 30 final runs. E1 and E4 are the intermediate factorial conditions that extend the original four-run-family protocol. In E5, Distribution-Balanced Loss and graph rarity weighting operate in different parts of the objective: the former is the classification loss; the latter weights the structural regularizer.
 
-## B​​eta selection and model selection
+## Beta selection and model selection
 
 The locked beta-development sweep used E5 with development seed 2026 and candidates `{0.01, 0.1, 1.0}`. The selected value is `beta = 0.01`, chosen by **validation Tail Macro-F1**; exact ties favor the smaller beta. The selected beta is fixed across structured final configurations. Final checkpoints and global thresholds were also selected using validation Tail Macro-F1, with no test-set selection. The test set was not used to select beta, checkpoints, or thresholds.
 
