@@ -5539,3 +5539,20 @@ For E0, applying per-label thresholds selected on the validation set resulted in
 E4 achieved the highest mean test Tail Macro-F1 (0.4694), while E3 had the highest mean Micro-F1 (0.6015) and Macro-F1 (0.5181). E5 had the highest mean Macro-AP (0.5248) and Tail Macro-AP (0.4425). Thus, no single configuration led on every metric.
 
 The DB Loss configurations (E3–E5) had higher mean test Tail Macro-F1 than the BCE configurations (E0–E2). E4's Tail Macro-F1 advantage over E3 was small. The reported standard deviations describe variation across seeds; paired bootstrap confidence intervals were not computed in this evaluation.
+
+---
+
+## Documentation correction and current status – 2026-11-28
+
+### Correction to the beta-selection metric
+
+An earlier sentence in the Experiment 61 section says that beta would be selected using validation Macro-F1 only. That statement does not match the final locked protocol and should not be used to describe the completed experiments. The notebook and immutable beta-development/selection locks specify **validation Tail Macro-F1** for selecting beta, the best checkpoint, and the global threshold. The E5 development sweep used seed 2026 and candidates {0.01, 0.1, 1.0}; it selected beta = 0.01, which was then fixed for structured final runs. The test set was not used for this selection. The exact runtime and selection are recorded in the beta-development protocol lock and notebook.
+
+### Current analysis status
+
+- The six E0–E5 configurations completed five seeds each (30/30 runs).
+- The official test-set evaluation of those saved checkpoints completed on CPU with validation-selected global thresholds. The E0 per-label-threshold control was also evaluated with thresholds chosen on validation.
+- Run-level test summaries include per-label metrics; detailed per-label interpretation has not yet been completed.
+- Paired bootstrap confidence intervals, repeated-seed structure-source/control experiments, and iterative-stratified split robustness remain pending. The Experiment 64 ablation/control results are single-seed exploratory evidence.
+
+The current protocol/status addendum in `docs/current_protocol_status_addendum.md` gives the concise, reconciled account. This entry corrects the documentation only; it does not alter the locked protocol, training runs, or saved results.

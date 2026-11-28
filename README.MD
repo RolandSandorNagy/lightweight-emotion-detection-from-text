@@ -1,89 +1,65 @@
-# AI Lab I–II  
-## Constraint-Aware Lightweight Multi-Label Emotion Detection
+# AI Lab I–II: Rare Emotion Detection with Structured Label Learning
 
-This repository contains the research code and documentation for the AI Lab I–II project on lightweight emotion detection in text.
+This repository contains the research code and documentation for an MSc AI Lab project on multi-label emotion classification with GoEmotions.
 
-The project focuses on **multi-label emotion classification under explicit resource constraints**, with particular emphasis on rare (tail) emotion categories and decision strategies (thresholding and calibration).
+## Research question
 
----
+Can combining empirical and semantic emotion-label relationships with frequency-dependent structural regularization improve rare-emotion recognition beyond imbalance-aware training, while preserving overall classification performance?
 
-## 🎯 Research Focus
+The results are mixed. The Distribution-Balanced Loss (DB Loss) baselines substantially outperform the BCE configurations on test Tail Macro-F1. The hybrid structural configurations do not improve Tail Macro-F1 over the DB Loss baseline in the five-seed test results. These outcomes are reported as observed; they do not support a claim that the proposed hybrid method improves the primary metric.
 
-The primary research scenario investigates:
+## Dataset and model
 
-> Which transformer architectures and decision strategies satisfy predefined resource constraints (model size, memory, latency), and among those, which configuration maximizes performance on rare emotion categories?
+- Dataset: `google-research-datasets/go_emotions`, pinned `simplified` configuration, official splits.
+- Classifier label space: all 28 labels in that configuration (27 non-neutral emotions plus `neutral`).
+- Structural label space: the 27 non-neutral emotions.
+- Model: DistilBERT, pinned model revision.
+- Primary rare-label metric: Tail Macro-F1 over the eight predefined tail labels.
+- Development uses validation data only; the test set is reserved for final evaluation.
 
-The study is conducted on the GoEmotions dataset (28-label multi-label setup).
+## Final experiment matrix
 
-Key aspects:
+Each configuration has five fixed seeds (42, 7, 99, 123, 1234), for 30 completed training runs.
 
-- Multi-label transformer models (e.g., BERT-base, DistilBERT, MiniLM)
-- Fixed vs optimized threshold strategies
-- Global vs per-class thresholds
-- Calibration techniques (e.g., temperature scaling)
-- Multi-label vs single-label formulation (tail performance focus)
-- Constraint-aware model comparison
+| ID | Classification objective | Structural component |
+|---|---|---|
+| E0 | BCEWithLogitsLoss | None |
+| E1 | BCEWithLogitsLoss | Hybrid graph, no graph rarity weighting |
+| E2 | BCEWithLogitsLoss | Hybrid graph with tail-aware graph rarity weighting |
+| E3 | Pinned author Distribution-Balanced Loss | None |
+| E4 | Pinned author Distribution-Balanced Loss | Hybrid graph, no graph rarity weighting |
+| E5 | Pinned author Distribution-Balanced Loss | Hybrid graph with tail-aware graph rarity weighting |
 
----
+In E5, DB Loss acts in the classification objective and rarity weights act in the structural regularizer. The final shared structural coefficient is `beta = 0.01`, selected once on the designated E5 development run by validation Tail Macro-F1 and then fixed. Checkpoints and global thresholds are selected by validation Tail Macro-F1. Test data is not used for model, beta, or threshold selection.
 
-## 🧪 Experimental Components
+## Current status (2026-11-28)
 
-- Multi-label training with BCE loss
-- Threshold optimization (global and per-class)
-- Calibration analysis
-- Rare emotion (tail label) performance evaluation
-- Macro-F1, Micro-F1, per-class metrics
-- Latency and model size measurements
+- The unified Colab notebook and hash-checked protocol locks define the experiment pipeline.
+- All 30 final training runs completed.
+- The 30 checkpoints were evaluated on the official test split on CPU using validation-selected global thresholds. Per-label metrics and an E0 per-label-threshold calibration control are also saved.
+- E4 has the highest mean test Tail Macro-F1 (0.4694); E3 has the highest mean Micro-F1 (0.6015) and Macro-F1 (0.5181); E5 has the highest mean Macro-AP (0.5248) and Tail Macro-AP (0.4425). These are descriptive means across five seeds; paired bootstrap confidence intervals have not yet been computed.
+- The research log records the run-level results and a dated clarification of the beta-selection metric.
 
----
+## Remaining analyses
 
-## 📂 Repository Structure (planned)
+1. Compute the pre-registered 10,000-resample paired bootstrap confidence intervals on the test examples.
+2. Analyze the saved per-label test metrics and error patterns.
+3. Repeat the structure-source ablations and structural controls across seeds; current results are exploratory single-seed results.
+4. Run the planned iterative-stratified split robustness analysis.
+5. Integrate results, limitations, and pending analyses into the final paper/TDK report.
 
+See [the current protocol/status addendum](docs/current_protocol_status_addendum.md), [the research log](research_log.md), and the methodology document in `docs/` for details. The addendum clarifies the relationship between the frozen methodology, notebook implementation, and current results without changing the locked experiments.
 
-├── proposal/ # Research proposal documents
-│
-├── configs/ # Training & experiment configs
-│
-├── src/ # Source code
-│ │
-│ ├── data/
-│ │
-│ ├── models/
-│ │
-│ ├── training/
-│ │
-│ ├── evaluation/
-│ │
-│ └── utils/
-│
-├── experiments/ # Saved experiment logs and results
-│
-├── notebooks/ # Exploratory notebooks (optional)
-│
-└── README.md
+## Repository contents
 
+- `notebooks/`: unified reproducible experiment notebook and exploratory notebooks
+- `docs/`: methodology, literature-search corpus, literature review, ideas, and current protocol/status clarification
+- `research_log.md`: chronological experiment record
 
----
+## Reproducibility
 
-## ⚙️ Reproducibility
+The unified notebook pins the dataset and model revisions, verifies inputs and saved run artifacts with hashes, uses fixed seeds and immutable protocol locks, resumes completed runs, and separates CPU/GPU test-probability caches. The notebook is designed to be run in Google Colab with Drive mounted.
 
-The project aims to ensure:
-
-- Fixed random seeds
-- Config-based experiment definitions
-- Explicit reporting of hardware constraints
-- Clear evaluation protocol
-
----
-
-## 📌 Status
-
-This is an active AI Lab research project.  
-The initial proposal (v0.1) defines the scenario, constraints, and research questions.  
-Experiments are currently being structured.
-
----
-
-## 📜 License
+## License
 
 To be determined.
