@@ -42,12 +42,17 @@ The original test-evaluation cell did **not** compute paired bootstrap confidenc
 
 The E2−E0 and E5−E2 intervals exclude zero; the E5−E3 interval includes zero. These intervals quantify test-example resampling uncertainty conditional on the five trained seeds. They do not capture between-seed training variation, which is summarized separately by the reported standard deviations. No model, beta, or threshold was selected using these test results.
 
+A per-label analysis was subsequently completed from the saved CPU test summary. Per-label F1 and Average Precision were summarized over the five seeds for all 28 labels; the eight tail labels were also tabulated individually. The predefined tail-label results show:
+
+- E3 and E4 share the strongest Tail-label F1 results overall; E5 does not lead consistently across the eight labels.
+- E0 per-label thresholds selected on validation improve relief, pride, and fear F1, slightly improve remorse, leave grief unchanged at zero, and reduce F1 for nervousness, embarrassment, and desire.
+- The per-label results are descriptive means and sample standard deviations across five seeds. They do not have separate per-label bootstrap intervals.
+
 The following analyses remain planned and must be reported as pending until completed:
 
-1. Per-label test error/performance analysis from the saved metrics.
-2. Repeated-seed structure-source ablations and structural controls; the current Experiment 64 results are single-seed exploratory results.
-3. Repeated iterative-stratified split robustness evaluation.
-4. Final integrated paper/TDK report, distinguishing completed findings from exploratory and pending analyses.
+1. Repeated-seed structure-source ablations and structural controls; the current Experiment 64 results are single-seed exploratory results.
+2. Repeated iterative-stratified split robustness evaluation.
+3. Final integrated paper/TDK report, distinguishing completed findings from exploratory and pending analyses.
 
 The current test results do not show E5 as the best configuration on Tail Macro-F1: E4 has the highest mean test Tail Macro-F1, while E3 leads on Micro-F1 and Macro-F1 and E5 leads on Macro-AP and Tail Macro-AP. This is a valid mixed/negative outcome for the proposed combination and must not be reframed as an E5 performance improvement.
 
