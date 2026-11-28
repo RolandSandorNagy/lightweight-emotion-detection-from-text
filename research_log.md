@@ -5552,7 +5552,7 @@ An earlier sentence in the Experiment 61 section says that beta would be selecte
 
 - The six E0–E5 configurations completed five seeds each (30/30 runs).
 - The official test-set evaluation of those saved checkpoints completed on CPU with validation-selected global thresholds. The E0 per-label-threshold control was also evaluated with thresholds chosen on validation.
-- Run-level test summaries include per-label metrics; detailed per-label interpretation has not yet been completed.
+- Run-level test summaries include per-label metrics. A descriptive per-label F1/AP summary across seeds was subsequently completed and is recorded in Experiment 67.
 - The paired bootstrap was subsequently completed and is recorded in Experiment 66. Repeated-seed structure-source/control experiments and iterative-stratified split robustness remain pending. The Experiment 64 ablation/control results are single-seed exploratory evidence.
 
 The current protocol/status addendum in `docs/current_protocol_status_addendum.md` gives the concise, reconciled account. This entry corrects the documentation only; it does not alter the locked protocol, training runs, or saved results.
@@ -5593,4 +5593,70 @@ These intervals quantify uncertainty from resampling test examples conditional o
 
 The result files were saved as `paired_bootstrap_test_cpu.json` and `paired_bootstrap_test_cpu_samples.npz` under the experiment summaries directory.
 
-The next steps are per-label test-result interpretation, repeated-seed structure-source/control evaluation, iterative-stratified split robustness, and integration of results and limitations into the paper/TDK report.
+At the time of this analysis, per-label test-result interpretation, repeated-seed structure-source/control evaluation, iterative-stratified split robustness, and paper/TDK integration remained. The per-label analysis was subsequently completed and is recorded in Experiment 67.
+
+---
+
+## Experiment 67 – Per-label test analysis
+
+**Date:** 2026-11-28
+
+### Goal
+
+Inspect which emotion labels account for the aggregate test results and compare global validation thresholds with the E0 per-label-threshold calibration control.
+
+### Procedure
+
+- Read the saved CPU test-evaluation summary; no model inference or training was performed.
+- Report per-label F1 and Average Precision as mean ± sample SD across the five fixed seeds.
+- Apply E0 per-label thresholds chosen on validation to the saved E0 test probabilities. No thresholds were selected on test data.
+- The heatmaps cover all 28 classifier labels; the tables below give exact values for the eight predefined tail labels.
+
+### Tail-label F1 (mean ± sample SD)
+
+| Label (test positives) | E0 | E1 | E2 | E3 | E4 | E5 |
+|---|---:|---:|---:|---:|---:|---:|
+| grief (6) | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.159 ± 0.147 | 0.205 ± 0.126 | 0.100 ± 0.149 |
+| relief (11) | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.386 ± 0.108 | 0.432 ± 0.082 | 0.335 ± 0.127 |
+| pride (16) | 0.263 ± 0.209 | 0.273 ± 0.239 | 0.191 ± 0.199 | 0.443 ± 0.031 | 0.447 ± 0.027 | 0.443 ± 0.057 |
+| nervousness (23) | 0.308 ± 0.078 | 0.282 ± 0.038 | 0.265 ± 0.061 | 0.366 ± 0.046 | 0.365 ± 0.046 | 0.353 ± 0.051 |
+| embarrassment (37) | 0.478 ± 0.035 | 0.418 ± 0.063 | 0.463 ± 0.051 | 0.495 ± 0.012 | 0.482 ± 0.046 | 0.469 ± 0.063 |
+| remorse (56) | 0.663 ± 0.012 | 0.637 ± 0.041 | 0.654 ± 0.011 | 0.681 ± 0.012 | 0.677 ± 0.022 | 0.675 ± 0.021 |
+| fear (78) | 0.564 ± 0.015 | 0.526 ± 0.043 | 0.550 ± 0.018 | 0.631 ± 0.013 | 0.622 ± 0.014 | 0.599 ± 0.040 |
+| desire (83) | 0.512 ± 0.010 | 0.489 ± 0.040 | 0.515 ± 0.008 | 0.535 ± 0.019 | 0.527 ± 0.023 | 0.525 ± 0.029 |
+
+### Tail-label Average Precision (mean ± sample SD)
+
+| Label | E0 | E1 | E2 | E3 | E4 | E5 |
+|---|---:|---:|---:|---:|---:|---:|
+| grief | 0.021 ± 0.023 | 0.017 ± 0.014 | 0.016 ± 0.012 | 0.215 ± 0.082 | 0.228 ± 0.096 | 0.245 ± 0.097 |
+| relief | 0.188 ± 0.116 | 0.167 ± 0.100 | 0.139 ± 0.059 | 0.397 ± 0.068 | 0.401 ± 0.077 | 0.406 ± 0.067 |
+| pride | 0.352 ± 0.038 | 0.345 ± 0.044 | 0.342 ± 0.045 | 0.382 ± 0.025 | 0.388 ± 0.026 | 0.384 ± 0.014 |
+| nervousness | 0.229 ± 0.034 | 0.225 ± 0.033 | 0.219 ± 0.024 | 0.277 ± 0.016 | 0.270 ± 0.010 | 0.269 ± 0.009 |
+| embarrassment | 0.342 ± 0.021 | 0.342 ± 0.022 | 0.339 ± 0.021 | 0.408 ± 0.017 | 0.410 ± 0.022 | 0.409 ± 0.027 |
+| remorse | 0.619 ± 0.024 | 0.612 ± 0.020 | 0.613 ± 0.017 | 0.612 ± 0.008 | 0.600 ± 0.019 | 0.610 ± 0.014 |
+| fear | 0.688 ± 0.016 | 0.688 ± 0.016 | 0.689 ± 0.020 | 0.719 ± 0.008 | 0.719 ± 0.005 | 0.719 ± 0.007 |
+| desire | 0.459 ± 0.013 | 0.459 ± 0.012 | 0.461 ± 0.011 | 0.497 ± 0.010 | 0.497 ± 0.011 | 0.497 ± 0.009 |
+
+### E0 calibration control (per-label validation thresholds applied to test)
+
+| Label | F1 mean ± sample SD | Change vs E0 global threshold |
+|---|---:|---:|
+| grief | 0.000 ± 0.000 | +0.000 |
+| relief | 0.138 ± 0.055 | +0.138 |
+| pride | 0.458 ± 0.062 | +0.195 |
+| nervousness | 0.285 ± 0.063 | −0.024 |
+| embarrassment | 0.390 ± 0.125 | −0.088 |
+| remorse | 0.670 ± 0.011 | +0.007 |
+| fear | 0.639 ± 0.032 | +0.075 |
+| desire | 0.477 ± 0.043 | −0.035 |
+
+The E0 calibration control increased aggregate test Tail Macro-F1 from 0.3485 with global thresholds to 0.3821 with per-label thresholds. The per-label effects are mixed: the largest improvements are for pride, relief, and fear; grief remains at zero, while nervousness, embarrassment, and desire decrease.
+
+### Observations and limitations
+
+The BCE configurations E0–E2 have zero mean F1 for grief and relief, whereas the DB Loss configurations E3–E5 produce non-zero mean F1 for both. E3 and E4 provide the strongest F1 results across the eight tail labels, with E4 highest on grief, relief, and pride, and E3 highest on nervousness, embarrassment, remorse, fear, and desire. E5 does not consistently improve per-label F1 over E3 or E4.
+
+Average Precision is higher for the DB Loss configurations on most tail labels, especially grief and relief, but not uniformly; for example, E0 has the highest mean AP for remorse. The E0 per-label-threshold control helps some labels and harms others, so it is not a uniform substitute for improved label ranking or representation.
+
+The smallest test supports (6 grief, 11 relief, and 16 pride positives) make the corresponding per-label estimates especially sensitive to individual examples. The reported SDs describe variation across the five seeds; no per-label confidence intervals were computed. These results are descriptive and should not be interpreted as separate significance tests for each label.
