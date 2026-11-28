@@ -39,14 +39,14 @@ In E5, DB Loss acts in the classification objective and rarity weights act in th
 - The 30 checkpoints were evaluated on the official test split on CPU using validation-selected global thresholds. Per-label metrics and an E0 per-label-threshold calibration control are also saved.
 - E4 has the highest mean test Tail Macro-F1 (0.4694); E3 has the highest mean Micro-F1 (0.6015) and Macro-F1 (0.5181); E5 has the highest mean Macro-AP (0.5248) and Tail Macro-AP (0.4425).
 - The pre-registered paired bootstrap was completed with 10,000 valid resamples. The mean Tail Macro-F1 difference was E2−E0 = −0.0188 (95% CI [−0.0299, −0.0078]), E5−E3 = −0.0246 (95% CI [−0.0500, +0.0021]), and E5−E2 = +0.1077 (95% CI [+0.0687, +0.1417]). These intervals measure test-example resampling uncertainty conditional on the five evaluated seeds; they do not replace the across-seed standard deviations.
-- The research log records the run-level results, beta-metric correction, and bootstrap analysis.
+- Per-label F1 and Average Precision were summarized across seeds for all 28 labels, with a detailed table for the eight tail labels. E3 and E4 lead the tail-label F1 results overall; E5 is not consistently best. The E0 per-label-threshold control improves some tail labels and worsens others.
+- The research log records the run-level results, beta-metric correction, bootstrap analysis, and per-label findings.
 
 ## Remaining analyses
 
-1. Analyze the saved per-label test metrics and error patterns.
-2. Repeat the structure-source ablations and structural controls across seeds; current results are exploratory single-seed results.
-3. Run the planned iterative-stratified split robustness analysis.
-4. Integrate results, limitations, and pending analyses into the final paper/TDK report.
+1. Repeat the structure-source ablations and structural controls across seeds; current results are exploratory single-seed results.
+2. Run the planned iterative-stratified split robustness analysis.
+3. Integrate results, limitations, and pending analyses into the final paper/TDK report.
 
 See [the current protocol/status addendum](docs/current_protocol_status_addendum.md), [the research log](research_log.md), and the methodology document in `docs/` for details. The addendum clarifies the relationship between the frozen methodology, notebook implementation, and current results without changing the locked experiments.
 
