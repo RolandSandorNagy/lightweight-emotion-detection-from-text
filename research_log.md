@@ -4440,3 +4440,1102 @@ followed by the corresponding DB Loss variants E4 and E5.
 
 ---
 
+## Experiment 60 – BCE with hybrid structural regularization without tail weighting
+
+**Date:** 2026-11-06
+
+### Goal
+
+Evaluate whether the revised hybrid label-structure regularization improves classification performance when added to the plain BCE baseline **without tail-aware rarity weighting**.
+
+This experiment corresponds to configuration:
+
+\[
+E1 = \text{BCE} + \text{hybrid structure}
+\]
+
+and is intended to isolate the effect of structural regularization from the proposed tail-aware weighting mechanism.
+
+### Setup
+
+The same full 28-label multi-label GoEmotions setup and DistilBERT training configuration as the E0 BCE baseline were used.
+
+Training configuration:
+
+- model: DistilBERT
+- training examples: 43,410
+- validation examples: 5,426
+- test examples: 5,427
+- learning rate: \(2\times10^{-5}\)
+- batch size: 16
+- evaluation batch size: 32
+- epochs: 3
+- weight decay: 0.01
+- checkpoint selection: lowest validation loss
+- classification objective: BCEWithLogitsLoss
+
+Structural configuration:
+
+- structural label space: 27 non-neutral emotion labels
+- neutral excluded from structural regularization
+- empirical structure: directed \(P(j|i)\)
+- semantic structure: MPNet embeddings of GoEmotions label definitions
+- normalization: zero-preserving percentile normalization
+- hybrid coefficient: \(\alpha = 0.5\)
+- graph sparsification: row-wise top-5
+- number of directed structural edges: 135
+- structural gradient direction:
+  - target label receives gradients
+  - source label is detached
+- tail weighting: disabled
+- structural label weights: uniform
+- development structural coefficient: \(\beta = 0.1\)
+
+The total training objective was:
+
+\[
+L = L_{\mathrm{BCE}} + \beta L_{\mathrm{structure}}
+\]
+
+### Pre-training sanity check
+
+A real training batch was used to validate the integrated structural trainer.
+
+Results:
+
+- total loss: 0.792358
+- BCE loss: 0.691626
+- structural loss: 1.007317
+- \(\beta L_{\mathrm{structure}}\): 0.100732
+- structural/BCE contribution ratio: 0.145645
+- total loss finite: yes
+- all gradients finite: yes
+- classifier gradient finite: yes
+- parameters receiving gradients: 104
+
+The structural component therefore contributed approximately 14.6% of the BCE loss magnitude at \(\beta=0.1\), indicating a meaningful but non-dominating regularization strength.
+
+### Training
+
+Training completed successfully for three epochs.
+
+| Epoch | Training Loss | Validation Loss |
+|---|---:|---:|
+| 1 | 0.139517 | 0.132531 |
+| 2 | 0.109554 | 0.112122 |
+| 3 | 0.097287 | **0.108575** |
+
+Validation loss decreased throughout training, and the epoch-3 checkpoint was selected as the best model.
+
+### Global threshold selection
+
+The global decision threshold was selected on the validation set by maximizing Macro-F1.
+
+The best threshold was:
+
+\[
+t = 0.25
+\]
+
+Validation performance at this threshold:
+
+- Micro-F1: 0.604576
+- Macro-F1: 0.462338
+- Tail Macro-Precision: 0.333996
+- Tail Macro-Recall: 0.267610
+- Tail Macro-F1: 0.289153
+
+### Test results
+
+Using the validation-selected global threshold \(t=0.25\):
+
+- Micro-F1: **0.603851**
+- Macro-F1: **0.454799**
+- Tail Macro-Precision: **0.310782**
+- Tail Macro-Recall: **0.257637**
+- Tail Macro-F1: **0.255537**
+- Tail Macro-AP: **0.349262**
+- Macro-MCC: **0.441854**
+
+### Tail-label results
+
+| Label | Precision | Recall | F1 | AP | Test positives |
+|---|---:|---:|---:|---:|---:|
+| grief | 0.000000 | 0.000000 | 0.000000 | 0.013256 | 6 |
+| pride | 0.000000 | 0.000000 | 0.000000 | 0.336370 | 16 |
+| relief | 0.000000 | 0.000000 | 0.000000 | 0.136692 | 11 |
+| nervousness | 0.000000 | 0.000000 | 0.000000 | 0.225305 | 23 |
+| embarrassment | 0.750000 | 0.162162 | 0.266667 | 0.348902 | 37 |
+| remorse | 0.550000 | 0.785714 | 0.647059 | 0.600288 | 56 |
+| fear | 0.576087 | 0.679487 | 0.623529 | 0.673074 | 78 |
+| desire | 0.610169 | 0.433735 | 0.507042 | 0.460207 | 83 |
+
+The four rarest labels, grief, pride, relief, and nervousness, received zero test F1 under the selected global threshold.
+
+### Comparison with E0 BCE baseline
+
+| Metric | E0 BCE | E1 BCE + Structure | Delta |
+|---|---:|---:|---:|
+| Micro-F1 | 0.573941 | **0.603851** | **+0.029910** |
+| Macro-F1 | 0.462648 | 0.454799 | -0.007849 |
+| Tail Macro-F1 | 0.321204 | 0.255537 | **-0.065667** |
+| Tail Macro-AP | 0.377700 | 0.349262 | **-0.028438** |
+| Macro-MCC | 0.450400 | 0.441854 | -0.008546 |
+
+### Observations
+
+The structural regularization produced a clear improvement in Micro-F1, increasing it by approximately 0.03 absolute compared with E0.
+
+However, this improvement did not extend to rare-label recognition.
+
+Tail Macro-F1 decreased from 0.3212 to 0.2555, and Tail Macro-AP decreased from 0.3777 to 0.3493.
+
+The decrease in Tail Macro-AP is especially important because average precision is threshold-independent. Therefore, the rare-label degradation cannot be explained only by the selected global threshold.
+
+The result suggests that non-tail-aware structural regularization primarily benefits overall or more frequent-label prediction while failing to provide sufficient support for the rarest emotion labels.
+
+This is also visible at label level, where grief, pride, relief, and nervousness all achieved zero test F1.
+
+### Conclusion
+
+Hybrid structural regularization alone does **not** improve rare-emotion recognition.
+
+E1 improves overall Micro-F1 substantially, but rare-label performance deteriorates both in threshold-dependent Tail Macro-F1 and threshold-independent Tail Macro-AP.
+
+This provides evidence that explicit frequency-dependent weighting is necessary if structural transfer is intended specifically to support rare labels.
+
+The next experiment is therefore:
+
+\[
+E2 = \text{BCE} + \text{hybrid structure} + \text{tail-aware weighting}
+\]
+
+using the same structural graph and training configuration while enabling the pre-defined rarity weights.
+
+---
+
+## Experiment 61 – Tail-aware hybrid structural regularization with BCE
+
+**Date:** 2026-11-06
+
+### Goal
+
+Evaluate the full tail-aware structural formulation under BCE by adding the pre-defined rarity weights to the hybrid structural regularizer.
+
+This experiment corresponds to:
+
+\[
+E2 = \text{BCE} + \text{hybrid structure} + \text{tail-aware weighting}
+\]
+
+The comparison with E1 isolates the effect of frequency-dependent structural weighting.
+
+### Setup
+
+The training and structural configuration were identical to E1 except that the uniform structural label weights were replaced by the pre-defined rarity weights:
+
+\[
+r_i =
+\frac{\sqrt{n_{\max}/n_i}}
+{\operatorname{mean}_j \sqrt{n_{\max}/n_j}}
+\]
+
+The structural configuration therefore remained:
+
+- 27 non-neutral structural labels
+- directed empirical relation \(P(j|i)\)
+- MPNet semantic similarity
+- zero-preserving percentile normalization
+- hybrid coefficient \(\alpha=0.5\)
+- row-wise top-5 sparsification
+- 135 directed edges
+- asymmetric target/source gradient handling
+- target classifier vector receives gradients
+- source classifier vector is detached
+- development structural coefficient \(\beta=0.1\)
+
+The only E1-to-E2 change was enabling rarity-based structural label weighting.
+
+### Training
+
+Training completed successfully for three epochs.
+
+| Epoch | Training Loss | Validation Loss |
+|---|---:|---:|
+| 1 | 0.141091 | 0.134028 |
+| 2 | 0.110558 | 0.113191 |
+| 3 | 0.098184 | **0.109641** |
+
+Validation loss decreased throughout training, and the epoch-3 checkpoint was selected.
+
+### Global threshold selection
+
+The global threshold was selected on the validation set by maximizing Macro-F1.
+
+The selected threshold was:
+
+\[
+t=0.20
+\]
+
+Validation performance at this threshold:
+
+- Micro-F1: 0.596355
+- Macro-F1: 0.460892
+- Tail Macro-Precision: 0.318583
+- Tail Macro-Recall: 0.285030
+- Tail Macro-F1: 0.292607
+
+### Test results
+
+Using the validation-selected threshold:
+
+- Micro-F1: **0.593089**
+- Macro-F1: **0.450545**
+- Tail Macro-Precision: **0.300906**
+- Tail Macro-Recall: **0.269825**
+- Tail Macro-F1: **0.255860**
+- Tail Macro-AP: **0.320529**
+- Macro-MCC: **0.437648**
+
+### Tail-label results
+
+| Label | Precision | Recall | F1 | AP | Test positives |
+|---|---:|---:|---:|---:|---:|
+| grief | 0.000000 | 0.000000 | 0.000000 | 0.011450 | 6 |
+| pride | 0.000000 | 0.000000 | 0.000000 | 0.221460 | 16 |
+| relief | 0.000000 | 0.000000 | 0.000000 | 0.053181 | 11 |
+| nervousness | 0.000000 | 0.000000 | 0.000000 | 0.191496 | 23 |
+| embarrassment | 0.750000 | 0.162162 | 0.266667 | 0.348587 | 37 |
+| remorse | 0.541176 | 0.821429 | 0.652482 | 0.600351 | 56 |
+| fear | 0.533981 | 0.705128 | 0.607735 | 0.676436 | 78 |
+| desire | 0.502090 | 0.469880 | 0.485535 | 0.461270 | 83 |
+
+The four rarest labels again achieved zero test F1.
+
+### E1 vs E2
+
+| Metric | E1 | E2 | Delta |
+|---|---:|---:|---:|
+| Micro-F1 | 0.603851 | 0.593089 | -0.010762 |
+| Macro-F1 | 0.454799 | 0.450545 | -0.004254 |
+| Tail Macro-F1 | 0.255537 | 0.255860 | +0.000323 |
+| Tail Macro-AP | 0.349262 | 0.320529 | -0.028733 |
+| Macro-MCC | 0.441854 | 0.437648 | -0.004206 |
+
+At \(\beta=0.1\), rarity weighting produced essentially no change in Tail Macro-F1 and reduced Tail Macro-AP.
+
+### E0 vs E2
+
+Relative to the plain BCE baseline:
+
+- Micro-F1: +0.019148
+- Macro-F1: -0.012103
+- Tail Macro-F1: -0.065344
+- Tail Macro-AP: -0.057171
+- Macro-MCC: -0.012752
+
+### Observations
+
+At the current development setting \(\beta=0.1\), adding rarity weighting does not recover the rare-label degradation observed in E1.
+
+The near-zero change in Tail Macro-F1 indicates that the frequency-dependent weighting has little beneficial effect at this structural strength. More importantly, Tail Macro-AP decreases further, suggesting that the issue cannot be explained purely by threshold calibration.
+
+The result should not yet be interpreted as evidence against the tail-aware formulation itself because \(\beta=0.1\) is only one of the pre-specified development values.
+
+### Conclusion
+
+For the current \(\beta=0.1\) configuration:
+
+\[
+E2_{\beta=0.1}
+\]
+
+does not improve rare-label recognition over either E1 or the E0 BCE baseline.
+
+The next step is to complete the pre-specified structural-strength development grid:
+
+\[
+\beta \in \{0.01, 0.1, 1.0\}.
+\]
+
+The value of \(\beta\) will be selected using **validation Macro-F1 only**, with the same validation global-threshold search procedure used for the main experiments. Test-set performance will not be used to choose \(\beta\).
+
+After selection, the chosen \(\beta\) will be frozen for subsequent structured experiments.
+
+---
+
+## Experiment 62 – Structural-strength selection and finalized BCE structured comparison
+
+**Date:** 2026-11-12
+
+### Goal
+
+Complete the predefined structural-strength development procedure and obtain a fair comparison between the BCE baseline and the two BCE-based structured configurations using the same selected structural coefficient.
+
+The compared configurations are:
+
+- E0: BCE baseline
+- E1: BCE + hybrid structural regularization without tail-aware weighting
+- E2: BCE + hybrid structural regularization with tail-aware rarity weighting
+
+Earlier E1 and E2 development runs used `beta = 0.1`. According to the predefined methodology, `beta` must be selected once and then fixed across the remaining structured experiments.
+
+### Structural-strength selection
+
+The predefined development grid was:
+
+`beta ∈ {0.01, 0.1, 1.0}`
+
+The E2 configuration was used for the development sweep.
+
+Validation results:
+
+| beta | Threshold | Micro-F1 | Macro-F1 | Tail Macro-F1 |
+|---:|---:|---:|---:|---:|
+| 0.01 | 0.15 | 0.579163 | **0.475873** | **0.375468** |
+| 0.10 | 0.20 | **0.596355** | 0.460892 | 0.292608 |
+| 1.00 | 0.15 | 0.562812 | 0.384648 | 0.149448 |
+
+The smallest structural coefficient produced the strongest balanced validation result.
+
+The selected value was therefore:
+
+`beta = 0.01`
+
+This value is fixed for the remaining structured experiments.
+
+### Final E1 run with beta = 0.01
+
+Because the earlier E1 development result used `beta = 0.1`, E1 was retrained using the selected `beta = 0.01` value to make the E1–E2 comparison fair.
+
+Training results:
+
+| Epoch | Training Loss | Validation Loss |
+|---:|---:|---:|
+| 1 | 0.100867 | 0.096120 |
+| 2 | 0.087305 | 0.090071 |
+| 3 | 0.077947 | **0.089771** |
+
+The epoch-3 checkpoint was selected.
+
+The validation-selected global threshold was:
+
+`t = 0.20`
+
+Validation results:
+
+- Micro-F1: 0.597794
+- Macro-F1: 0.477785
+- Tail Macro-F1: 0.342361
+- Tail Macro-AP: 0.438260
+- Macro-MCC: 0.470709
+
+Final E1 test results:
+
+- Micro-F1: **0.597116**
+- Macro-F1: **0.471985**
+- Tail Macro-F1: **0.318030**
+- Tail Macro-Precision: **0.356801**
+- Tail Macro-Recall: **0.325438**
+- Tail Macro-AP: **0.395912**
+- Macro-MCC: **0.458333**
+
+### Final E2 result with beta = 0.01
+
+The validation-selected global threshold for E2 was:
+
+`t = 0.15`
+
+Validation results:
+
+- Micro-F1: 0.579163
+- Macro-F1: 0.475873
+- Tail Macro-F1: 0.375468
+- Tail Macro-AP: 0.429649
+- Macro-MCC: 0.467976
+
+Final E2 test results:
+
+- Micro-F1: **0.577928**
+- Macro-F1: **0.471162**
+- Tail Macro-F1: **0.347194**
+- Tail Macro-Precision: **0.415316**
+- Tail Macro-Recall: **0.362162**
+- Tail Macro-AP: **0.376111**
+- Macro-MCC: **0.463034**
+
+### Final E0–E1–E2 comparison
+
+| Metric | E0 BCE | E1 BCE + Structure | E2 BCE + Structure + Tail Weighting |
+|---|---:|---:|---:|
+| Micro-F1 | 0.573941 | **0.597116** | 0.577928 |
+| Macro-F1 | 0.462648 | **0.471985** | 0.471162 |
+| Tail Macro-F1 | 0.321204 | 0.318030 | **0.347194** |
+| Tail Macro-AP | 0.377700 | **0.395912** | 0.376111 |
+| Macro-MCC | 0.450400 | 0.458333 | **0.463034** |
+
+### Delta summary
+
+E1 relative to E0:
+
+- Micro-F1: +0.023171
+- Macro-F1: +0.009337
+- Tail Macro-F1: -0.003174
+- Tail Macro-AP: +0.018212
+- Macro-MCC: +0.007933
+
+E2 relative to E1:
+
+- Micro-F1: -0.019188
+- Macro-F1: -0.000823
+- Tail Macro-F1: +0.029164
+- Tail Macro-AP: -0.019801
+- Macro-MCC: +0.004700
+
+E2 relative to E0:
+
+- Micro-F1: +0.003987
+- Macro-F1: +0.008514
+- Tail Macro-F1: +0.025990
+- Tail Macro-AP: -0.001589
+- Macro-MCC: +0.012634
+
+### Tail-label results for E2
+
+| Label | Precision | Recall | F1 | AP | Test positives |
+|---|---:|---:|---:|---:|---:|
+| grief | 0.000000 | 0.000000 | 0.000000 | 0.078828 | 6 |
+| pride | 0.666667 | 0.125000 | 0.210526 | 0.352527 | 16 |
+| relief | 0.000000 | 0.000000 | 0.000000 | 0.103994 | 11 |
+| nervousness | 0.400000 | 0.173913 | 0.242424 | 0.281027 | 23 |
+| embarrassment | 0.681818 | 0.405405 | 0.508475 | 0.357074 | 37 |
+| remorse | 0.555556 | 0.892857 | 0.684932 | 0.638018 | 56 |
+| fear | 0.512605 | 0.782051 | 0.619289 | 0.724080 | 78 |
+| desire | 0.505882 | 0.518072 | 0.511905 | 0.473340 | 83 |
+
+### Observations
+
+Reducing `beta` from 0.1 to 0.01 substantially changed the behavior of the structured models. The earlier degradation observed with stronger structural regularization was therefore at least partly caused by excessive structural strength.
+
+E1 improves overall classification performance relative to E0. Micro-F1 increases from 0.5739 to 0.5971, Macro-F1 from 0.4626 to 0.4720, and Tail Macro-AP from 0.3777 to 0.3959.
+
+However, E1 does not improve thresholded rare-label F1. Tail Macro-F1 remains approximately unchanged, decreasing slightly from 0.3212 to 0.3180.
+
+Adding tail-aware rarity weighting in E2 changes the trade-off. Relative to E1, Tail Macro-F1 increases from 0.3180 to 0.3472, while Micro-F1 decreases from 0.5971 to 0.5779.
+
+Importantly, the increase in Tail Macro-F1 is not accompanied by an increase in Tail Macro-AP. Tail Macro-AP decreases from 0.3959 in E1 to 0.3761 in E2.
+
+This suggests that, in the current BCE setting, tail-aware structural weighting improves threshold-dependent rare-label performance but does not improve the underlying rare-label ranking quality.
+
+Compared with E0, E2 improves Tail Macro-F1 from 0.3212 to 0.3472 and Macro-MCC from 0.4504 to 0.4630, while Tail Macro-AP remains essentially unchanged.
+
+The label-level results remain heterogeneous. E2 produces non-zero F1 for pride, while grief and relief remain at zero F1. The less extreme tail labels, especially remorse, fear, desire, and embarrassment, remain substantially easier.
+
+### Conclusion
+
+The predefined structural-strength development procedure selected `beta = 0.01`.
+
+This value is now fixed for all remaining structured experiments.
+
+Under BCE, non-tail-aware structural regularization improves overall classification performance and threshold-independent tail ranking, but does not improve Tail Macro-F1.
+
+Tail-aware structural weighting increases Tail Macro-F1 relative to both E1 and the plain BCE baseline, but this improvement is not accompanied by a corresponding increase in Tail Macro-AP.
+
+The proposed structural method therefore shows a measurable but mixed effect under BCE.
+
+The next main experiments are:
+
+- E4: Distribution-Balanced Loss + hybrid structure
+- E5: Distribution-Balanced Loss + hybrid structure + tail-aware weighting
+
+Both will use the fixed structural coefficient:
+
+`beta = 0.01`
+
+---
+
+## Experiment 63 – Distribution-Balanced Loss with structured regularization
+
+**Date:** 2026-11-13
+
+### Goal
+
+Evaluate whether the selected hybrid structural regularization can improve the strong Distribution-Balanced Loss baseline.
+
+The compared configurations are:
+
+- E3: Distribution-Balanced Loss baseline
+- E4: Distribution-Balanced Loss + hybrid structural regularization
+- E5: Distribution-Balanced Loss + hybrid structural regularization + tail-aware rarity weighting
+
+The structural coefficient was fixed to the previously selected value:
+
+`beta = 0.01`
+
+No additional beta tuning was performed.
+
+To ensure a fair comparison between E4 and E5, all random number generators were reset to the same fixed seed immediately before model initialization.
+
+### E4 – DB Loss + hybrid structure
+
+E4 uses the same Distribution-Balanced Loss objective as E3 and adds hybrid structural regularization without tail-aware weighting.
+
+The validation-selected global threshold was:
+
+`t = 0.45`
+
+Validation results:
+
+- Micro-F1: 0.597847
+- Macro-F1: 0.529006
+- Tail Macro-F1: 0.518521
+- Tail Macro-AP: 0.516955
+- Macro-MCC: 0.517078
+
+Final test results:
+
+- Micro-F1: **0.597898**
+- Macro-F1: **0.510455**
+- Tail Macro-F1: **0.436097**
+- Tail Macro-Precision: **0.473677**
+- Tail Macro-Recall: **0.447712**
+- Tail Macro-AP: **0.438419**
+- Macro-MCC: **0.496859**
+
+Tail-label test results:
+
+| Label | Precision | Recall | F1 | AP | Test positives |
+|---|---:|---:|---:|---:|---:|
+| grief | 0.333333 | 0.166667 | 0.222222 | 0.298381 | 6 |
+| pride | 0.600000 | 0.375000 | 0.461538 | 0.366243 | 16 |
+| relief | 0.333333 | 0.090909 | 0.142857 | 0.354616 | 11 |
+| nervousness | 0.321429 | 0.391304 | 0.352941 | 0.295689 | 23 |
+| embarrassment | 0.592593 | 0.432432 | 0.500000 | 0.378091 | 37 |
+| remorse | 0.563218 | 0.875000 | 0.685315 | 0.590292 | 56 |
+| fear | 0.513043 | 0.756410 | 0.611399 | 0.717330 | 78 |
+| desire | 0.532468 | 0.493976 | 0.512500 | 0.506709 | 83 |
+
+### E5 – DB Loss + hybrid structure + tail-aware weighting
+
+E5 uses the same configuration as E4, but replaces uniform structural label weights with the predefined frequency-dependent rarity weights.
+
+The validation-selected global threshold was again:
+
+`t = 0.45`
+
+Validation results:
+
+- Micro-F1: 0.597324
+- Macro-F1: 0.519743
+- Tail Macro-F1: 0.485704
+- Tail Macro-AP: 0.515209
+- Macro-MCC: 0.508241
+
+Final test results:
+
+- Micro-F1: **0.596898**
+- Macro-F1: **0.512975**
+- Tail Macro-F1: **0.450753**
+- Tail Macro-Precision: **0.568213**
+- Tail Macro-Recall: **0.451451**
+- Tail Macro-AP: **0.442479**
+- Macro-MCC: **0.503335**
+
+Tail-label test results:
+
+| Label | Precision | Recall | F1 | AP | Test positives |
+|---|---:|---:|---:|---:|---:|
+| grief | 1.000000 | 0.166667 | 0.285714 | 0.307100 | 6 |
+| pride | 0.666667 | 0.375000 | 0.461538 | 0.378844 | 16 |
+| relief | 0.333333 | 0.090909 | 0.142857 | 0.361262 | 11 |
+| nervousness | 0.346154 | 0.391304 | 0.367347 | 0.289948 | 23 |
+| embarrassment | 0.640000 | 0.432432 | 0.516129 | 0.375806 | 37 |
+| remorse | 0.574713 | 0.892857 | 0.699301 | 0.598395 | 56 |
+| fear | 0.513043 | 0.756410 | 0.611399 | 0.720416 | 78 |
+| desire | 0.538462 | 0.506024 | 0.521739 | 0.508061 | 83 |
+
+### Final E3–E4–E5 comparison
+
+| Metric | E3 DB Loss | E4 DB + Structure | E5 DB + Structure + Tail Weighting |
+|---|---:|---:|---:|
+| Micro-F1 | 0.592629 | **0.597898** | 0.596898 |
+| Macro-F1 | **0.529382** | 0.510455 | 0.512975 |
+| Tail Macro-F1 | **0.500520** | 0.436097 | 0.450753 |
+| Tail Macro-AP | **0.449000** | 0.438419 | 0.442479 |
+| Macro-MCC | **0.517800** | 0.496859 | 0.503335 |
+
+### Delta summary
+
+E4 relative to E3:
+
+- Micro-F1: +0.005269
+- Macro-F1: -0.018927
+- Tail Macro-F1: -0.064423
+- Tail Macro-AP: -0.010581
+- Macro-MCC: -0.020941
+
+E5 relative to E4:
+
+- Micro-F1: -0.001000
+- Macro-F1: +0.002520
+- Tail Macro-F1: +0.014657
+- Tail Macro-AP: +0.004060
+- Macro-MCC: +0.006475
+
+E5 relative to E3:
+
+- Micro-F1: +0.004269
+- Macro-F1: -0.016407
+- Tail Macro-F1: -0.049767
+- Tail Macro-AP: -0.006521
+- Macro-MCC: -0.014465
+
+### Observations
+
+Adding hybrid structural regularization to Distribution-Balanced Loss does not improve the main rare-label metrics.
+
+E4 slightly improves Micro-F1 relative to E3, from 0.5926 to 0.5979, but Macro-F1 decreases from 0.5294 to 0.5105 and Tail Macro-F1 decreases substantially from 0.5005 to 0.4361.
+
+Tail Macro-AP also decreases from 0.4490 to 0.4384, indicating that this degradation cannot be explained only by the selected prediction threshold.
+
+Adding tail-aware rarity weighting in E5 partially recovers the degradation introduced by E4. Relative to E4:
+
+- Tail Macro-F1 increases from 0.4361 to 0.4508;
+- Tail Macro-AP increases from 0.4384 to 0.4425;
+- Macro-MCC increases from 0.4969 to 0.5033.
+
+However, E5 still does not reach the E3 Distribution-Balanced Loss baseline on Macro-F1, Tail Macro-F1, Tail Macro-AP, or Macro-MCC.
+
+At label level, E5 produces non-zero F1 for all eight tail labels, including grief, pride, relief, and nervousness. Nevertheless, the aggregate rare-label performance remains below E3.
+
+### Conclusion
+
+The single-seed E3–E5 comparison indicates that Distribution-Balanced Loss is already a strong imbalance-aware objective and does not benefit from the current form of additional structural regularization.
+
+The tail-aware weighting mechanism improves E5 relative to non-tail-aware E4 on the main rare-label metrics, but it does not recover the performance of the unstructured E3 baseline.
+
+Together with the BCE experiments, the results suggest that the effect of structural regularization depends strongly on the underlying classification objective.
+
+Under BCE, structured learning produced measurable improvements in some overall and rare-label metrics.
+
+Under Distribution-Balanced Loss, the same structural mechanism does not provide additional benefit and instead introduces a trade-off between slightly higher Micro-F1 and lower balanced rare-label performance.
+
+The main E0–E5 single-seed experiment matrix is now complete.
+
+The next stage will evaluate the robustness and source of these effects through repeated-seed evaluation and the planned structural ablation/control experiments.
+
+---
+
+## Experiment 64 – Structure-source ablation and structural-control evaluation
+
+**Date:** 2026-11-19
+
+### Goal
+
+Evaluate which component of the proposed structural representation contributes to performance and test whether the observed structured-learning effect depends on meaningful emotion-label relations rather than generic sparse regularization.
+
+Two experiment groups were evaluated:
+
+1. **Structure-source ablation**
+   - A0: empirical-only structure
+   - A1: semantic-only structure
+   - A2: hybrid empirical + semantic structure
+
+2. **Structural controls**
+   - C0: real hybrid graph
+   - C1: randomly permuted hybrid graph
+   - C2: uniform-weight graph with the same edge locations as the real graph
+
+The hybrid A2 condition is identical to the real C0 condition and therefore reuses the finalized E2 result.
+
+All newly trained conditions used:
+
+- classifier: DistilBERT
+- classification loss: BCEWithLogitsLoss
+- structural coefficient: `beta = 0.01`
+- tail-aware frequency-dependent rarity weighting
+- asymmetric source-detached structural loss
+- 27 non-neutral structural labels
+- row-wise top-5 graph
+- 135 directed structural edges
+- random seed: 42
+- global threshold selected on validation data using Macro-F1
+- final evaluation on the official test split
+
+### Structural graph reconstruction
+
+The previously saved structural assets were used to reconstruct the empirical-only, semantic-only, hybrid, permuted, and uniform graph variants.
+
+The reconstructed hybrid graph was verified against the graph previously used in the main E1/E2/E4/E5 experiments.
+
+Checks:
+
+- stored hybrid edges: 135
+- reconstructed hybrid edges: 135
+- exact equality: `True`
+- maximum absolute difference: `0.0`
+
+This confirms that the ablation and control graphs were generated using the same structural construction procedure as the main hybrid configuration.
+
+Mean positive edge weights:
+
+| Graph | Directed edges | Mean positive weight |
+|---|---:|---:|
+| A0 empirical-only | 135 | 0.875351 |
+| A1 semantic-only | 135 | 0.858958 |
+| A2 / C0 real hybrid | 135 | 0.808651 |
+| C1 permuted hybrid | 135 | 0.808651 |
+| C2 uniform same-edge | 135 | 1.000000 |
+
+The permuted graph preserves the edge count and complete weight distribution of the real hybrid graph while assigning the relations to different emotion labels.
+
+The uniform same-edge graph preserves the real hybrid sparsity pattern but replaces all active edge weights with 1.
+
+---
+
+### A0 – Empirical-only structure
+
+A0 uses only the normalized directed empirical conditional-probability structure.
+
+The validation-selected threshold was:
+
+`t = 0.15`
+
+Validation results:
+
+- Micro-F1: 0.581029
+- Macro-F1: 0.486168
+- Tail Macro-F1: 0.401450
+- Tail Macro-AP: 0.428651
+- Macro-MCC: 0.477723
+
+Final test results:
+
+- Micro-F1: **0.575958**
+- Macro-F1: **0.466360**
+- Tail Macro-F1: **0.333679**
+- Tail Macro-Precision: **0.391184**
+- Tail Macro-Recall: **0.350967**
+- Tail Macro-AP: **0.394449**
+- Macro-MCC: **0.457256**
+
+Tail-label test results:
+
+| Label | Precision | Recall | F1 | AP | Test positives |
+|---|---:|---:|---:|---:|---:|
+| grief | 0.000000 | 0.000000 | 0.000000 | 0.019129 | 6 |
+| pride | 0.500000 | 0.062500 | 0.111111 | 0.388090 | 16 |
+| relief | 0.000000 | 0.000000 | 0.000000 | 0.331331 | 11 |
+| nervousness | 0.500000 | 0.260870 | 0.342857 | 0.290910 | 23 |
+| embarrassment | 0.608696 | 0.378378 | 0.466667 | 0.368416 | 37 |
+| remorse | 0.545455 | 0.857143 | 0.666667 | 0.592041 | 56 |
+| fear | 0.463415 | 0.730769 | 0.567164 | 0.700420 | 78 |
+| desire | 0.511905 | 0.518072 | 0.514970 | 0.465254 | 83 |
+
+---
+
+### A1 – Semantic-only structure
+
+A1 uses only the normalized semantic relation matrix derived from frozen MPNet embeddings of the GoEmotions label definitions.
+
+The validation-selected threshold was:
+
+`t = 0.15`
+
+Validation results:
+
+- Micro-F1: 0.581522
+- Macro-F1: 0.481056
+- Tail Macro-F1: 0.381331
+- Tail Macro-AP: 0.438592
+- Macro-MCC: 0.474294
+
+Final test results:
+
+- Micro-F1: **0.576296**
+- Macro-F1: **0.465543**
+- Tail Macro-F1: **0.331490**
+- Tail Macro-Precision: **0.399823**
+- Tail Macro-Recall: **0.347037**
+- Tail Macro-AP: **0.395447**
+- Macro-MCC: **0.457106**
+
+Tail-label test results:
+
+| Label | Precision | Recall | F1 | AP | Test positives |
+|---|---:|---:|---:|---:|---:|
+| grief | 0.000000 | 0.000000 | 0.000000 | 0.012643 | 6 |
+| pride | 0.500000 | 0.062500 | 0.111111 | 0.383252 | 16 |
+| relief | 0.000000 | 0.000000 | 0.000000 | 0.348922 | 11 |
+| nervousness | 0.555556 | 0.217391 | 0.312500 | 0.288742 | 23 |
+| embarrassment | 0.608696 | 0.378378 | 0.466667 | 0.372298 | 37 |
+| remorse | 0.527473 | 0.857143 | 0.653061 | 0.590454 | 56 |
+| fear | 0.483051 | 0.730769 | 0.581633 | 0.700633 | 78 |
+| desire | 0.523810 | 0.530120 | 0.526946 | 0.466631 | 83 |
+
+---
+
+### A2 / C0 – Real hybrid structure
+
+The hybrid structure uses equal contribution from the independently normalized empirical and semantic relation sources.
+
+This condition reuses the finalized E2 result.
+
+Final test results:
+
+- threshold: 0.15
+- Micro-F1: **0.577928**
+- Macro-F1: **0.471162**
+- Tail Macro-F1: **0.347194**
+- Tail Macro-AP: **0.376111**
+- Macro-MCC: **0.463034**
+
+---
+
+### C1 – Permuted hybrid structure
+
+C1 preserves the real hybrid graph's edge count and weight distribution but randomly reassigns the relations to different emotion labels.
+
+The validation-selected threshold was:
+
+`t = 0.15`
+
+Validation results:
+
+- Micro-F1: 0.581429
+- Macro-F1: 0.477889
+- Tail Macro-F1: 0.372941
+- Tail Macro-AP: 0.429700
+- Macro-MCC: 0.471699
+
+Final test results:
+
+- Micro-F1: **0.576897**
+- Macro-F1: **0.468938**
+- Tail Macro-F1: **0.341508**
+- Tail Macro-Precision: **0.402803**
+- Tail Macro-Recall: **0.356401**
+- Tail Macro-AP: **0.399621**
+- Macro-MCC: **0.459916**
+
+Tail-label test results:
+
+| Label | Precision | Recall | F1 | AP | Test positives |
+|---|---:|---:|---:|---:|---:|
+| grief | 0.000000 | 0.000000 | 0.000000 | 0.010391 | 6 |
+| pride | 0.500000 | 0.062500 | 0.111111 | 0.390903 | 16 |
+| relief | 0.000000 | 0.000000 | 0.000000 | 0.377463 | 11 |
+| nervousness | 0.583333 | 0.304348 | 0.400000 | 0.286204 | 23 |
+| embarrassment | 0.608696 | 0.378378 | 0.466667 | 0.364579 | 37 |
+| remorse | 0.533333 | 0.857143 | 0.657534 | 0.603926 | 56 |
+| fear | 0.478992 | 0.730769 | 0.578680 | 0.695891 | 78 |
+| desire | 0.518072 | 0.518072 | 0.518072 | 0.467606 | 83 |
+
+---
+
+### C2 – Uniform same-edge structure
+
+C2 preserves the real hybrid graph's edge locations while replacing all active relation weights with 1.
+
+The validation-selected threshold was:
+
+`t = 0.15`
+
+Validation results:
+
+- Micro-F1: 0.580997
+- Macro-F1: 0.479434
+- Tail Macro-F1: 0.380080
+- Tail Macro-AP: 0.437269
+- Macro-MCC: 0.472255
+
+Final test results:
+
+- Micro-F1: **0.576085**
+- Macro-F1: **0.466860**
+- Tail Macro-F1: **0.336096**
+- Tail Macro-Precision: **0.460850**
+- Tail Macro-Recall: **0.349461**
+- Tail Macro-AP: **0.392786**
+- Macro-MCC: **0.460396**
+
+Tail-label test results:
+
+| Label | Precision | Recall | F1 | AP | Test positives |
+|---|---:|---:|---:|---:|---:|
+| grief | 0.000000 | 0.000000 | 0.000000 | 0.020110 | 6 |
+| pride | 1.000000 | 0.062500 | 0.117647 | 0.380584 | 16 |
+| relief | 0.000000 | 0.000000 | 0.000000 | 0.323218 | 11 |
+| nervousness | 0.545455 | 0.260870 | 0.352941 | 0.285674 | 23 |
+| embarrassment | 0.608696 | 0.378378 | 0.466667 | 0.360870 | 37 |
+| remorse | 0.545455 | 0.857143 | 0.666667 | 0.595989 | 56 |
+| fear | 0.475000 | 0.730769 | 0.575758 | 0.704015 | 78 |
+| desire | 0.512195 | 0.506024 | 0.509091 | 0.471831 | 83 |
+
+---
+
+### Combined comparison
+
+| Configuration | Micro-F1 | Macro-F1 | Tail Macro-F1 | Tail Macro-AP | Macro-MCC |
+|---|---:|---:|---:|---:|---:|
+| A0 empirical-only | 0.575958 | 0.466360 | 0.333679 | 0.394449 | 0.457256 |
+| A1 semantic-only | 0.576296 | 0.465543 | 0.331490 | 0.395447 | 0.457106 |
+| **A2 / C0 real hybrid** | **0.577928** | **0.471162** | **0.347194** | 0.376111 | **0.463034** |
+| C1 permuted | 0.576897 | 0.468938 | 0.341508 | **0.399621** | 0.459916 |
+| C2 uniform same-edge | 0.576085 | 0.466860 | 0.336096 | 0.392786 | 0.460396 |
+
+### Delta relative to real hybrid A2 / C0
+
+A0 relative to A2 / C0:
+
+- Micro-F1: -0.001971
+- Macro-F1: -0.004802
+- Tail Macro-F1: -0.013514
+- Tail Macro-AP: +0.018338
+- Macro-MCC: -0.005777
+
+A1 relative to A2 / C0:
+
+- Micro-F1: -0.001632
+- Macro-F1: -0.005619
+- Tail Macro-F1: -0.015704
+- Tail Macro-AP: +0.019336
+- Macro-MCC: -0.005927
+
+C1 relative to A2 / C0:
+
+- Micro-F1: -0.001032
+- Macro-F1: -0.002224
+- Tail Macro-F1: -0.005686
+- Tail Macro-AP: +0.023509
+- Macro-MCC: -0.003118
+
+C2 relative to A2 / C0:
+
+- Micro-F1: -0.001844
+- Macro-F1: -0.004302
+- Tail Macro-F1: -0.011098
+- Tail Macro-AP: +0.016675
+- Macro-MCC: -0.002638
+
+### Observations
+
+The real hybrid structure achieves the strongest thresholded test performance among the five structural variants.
+
+It produces the highest:
+
+- Micro-F1
+- Macro-F1
+- Tail Macro-F1
+- Macro-MCC
+
+The source-ablation comparison shows that neither empirical-only nor semantic-only structure matches the hybrid configuration on Tail Macro-F1.
+
+Tail Macro-F1:
+
+- empirical-only: 0.3337
+- semantic-only: 0.3315
+- hybrid: 0.3472
+
+This provides preliminary evidence that combining empirical and semantic relation sources is more useful than either source alone for thresholded rare-label classification.
+
+However, this pattern does not appear in Tail Macro-AP.
+
+Both single-source variants achieve higher Tail Macro-AP than the hybrid model:
+
+- empirical-only: 0.3944
+- semantic-only: 0.3954
+- hybrid: 0.3761
+
+Therefore, the hybrid advantage in Tail Macro-F1 cannot currently be interpreted as an improvement in threshold-independent rare-label ranking quality.
+
+The control experiments provide a similarly mixed result.
+
+The real hybrid graph outperforms both the permuted and uniform controls in Tail Macro-F1:
+
+- real hybrid: 0.3472
+- permuted: 0.3415
+- uniform: 0.3361
+
+However, the differences are small.
+
+The permuted graph also achieves the highest Tail Macro-AP of all evaluated structural variants:
+
+`0.3996`
+
+This means that the current single-seed evidence does not establish that meaningful emotion-label associations improve rare-label ranking quality.
+
+The difference between the real and permuted structures in Tail Macro-F1 is only approximately:
+
+`0.0057`
+
+which may plausibly fall within ordinary training-seed variability.
+
+### Conclusion
+
+The single-seed structure-source and structural-control experiments provide partial but not conclusive support for the proposed hybrid structure.
+
+The hybrid empirical-semantic graph performs best on the main thresholded metrics, including the primary Tail Macro-F1 measure.
+
+Both empirical-only and semantic-only variants perform worse than the hybrid model on Tail Macro-F1, suggesting that the two structural information sources may provide complementary value.
+
+The real hybrid graph also outperforms the permuted and uniform structural controls on Tail Macro-F1.
+
+However, these advantages are small, and they are not reproduced in the threshold-independent Tail Macro-AP metric.
+
+In fact, the permuted control achieves the strongest Tail Macro-AP.
+
+Therefore, the current results should not be interpreted as strong evidence that meaningful emotion-label structure itself is responsible for the observed gains.
+
+The small differences between the real and control structures make repeated-seed evaluation especially important.
+
+The next step is to perform repeated evaluation of the principal configurations using the predefined fixed seeds, followed by paired uncertainty analysis.
+
+---
+
+## Experiment 65 – Repeated-seed comparison and final test evaluation
+
+**Date:** 2026-11-27
+
+### Setup
+
+The six predefined configurations (E0–E5) were evaluated using five seeds (42, 7, 99, 123, and 1234), for a total of 30 completed runs. Each run used three training epochs. Checkpoints and global thresholds were selected using validation Tail Macro-F1.
+
+The final test evaluation used the saved checkpoints and validation-selected thresholds. No model or threshold selection was performed on the test set. Test probabilities and metrics were computed on CPU and saved to the CPU-specific output directory.
+
+### Validation Tail Macro-F1
+
+Values are mean ± sample standard deviation across five seeds.
+
+| Configuration | Tail Macro-F1 |
+|---|---:|
+| E0 | 0.382366 ± 0.021554 |
+| E1 | 0.374415 ± 0.025559 |
+| E2 | 0.372055 ± 0.028401 |
+| E3 | 0.492397 ± 0.018545 |
+| E4 | 0.487491 ± 0.018097 |
+| E5 | 0.481010 ± 0.016533 |
+
+### Test results
+
+Values are mean ± sample standard deviation across five seeds.
+
+| Configuration | Tail Macro-F1 | Micro-F1 | Macro-F1 | Macro-AP | Tail Macro-AP | Macro-MCC |
+|---|---:|---:|---:|---:|---:|---:|
+| E0 | 0.3485 ± 0.0266 | 0.5474 ± 0.0160 | 0.4542 ± 0.0070 | 0.4925 ± 0.0077 | 0.3621 ± 0.0218 | 0.4500 ± 0.0059 |
+| E1 | 0.3281 ± 0.0246 | 0.5227 ± 0.0353 | 0.4354 ± 0.0240 | 0.4908 ± 0.0070 | 0.3569 ± 0.0199 | 0.4363 ± 0.0160 |
+| E2 | 0.3297 ± 0.0223 | 0.5451 ± 0.0167 | 0.4480 ± 0.0122 | 0.4894 ± 0.0055 | 0.3521 ± 0.0150 | 0.4439 ± 0.0099 |
+| E3 | 0.4619 ± 0.0274 | 0.6015 ± 0.0022 | 0.5181 ± 0.0070 | 0.5237 ± 0.0014 | 0.4383 ± 0.0053 | 0.5047 ± 0.0086 |
+| E4 | 0.4694 ± 0.0334 | 0.5879 ± 0.0297 | 0.5136 ± 0.0209 | 0.5238 ± 0.0045 | 0.4390 ± 0.0158 | 0.5030 ± 0.0181 |
+| E5 | 0.4374 ± 0.0117 | 0.5714 ± 0.0427 | 0.4960 ± 0.0226 | 0.5248 ± 0.0037 | 0.4425 ± 0.0133 | 0.4875 ± 0.0141 |
+
+### Additional calibration control
+
+For E0, applying per-label thresholds selected on the validation set resulted in a test Tail Macro-F1 mean of **0.3821**. These thresholds were fixed before test evaluation.
+
+### Observations and limitations
+
+E4 achieved the highest mean test Tail Macro-F1 (0.4694), while E3 had the highest mean Micro-F1 (0.6015) and Macro-F1 (0.5181). E5 had the highest mean Macro-AP (0.5248) and Tail Macro-AP (0.4425). Thus, no single configuration led on every metric.
+
+The DB Loss configurations (E3–E5) had higher mean test Tail Macro-F1 than the BCE configurations (E0–E2). E4's Tail Macro-F1 advantage over E3 was small. The reported standard deviations describe variation across seeds; paired bootstrap confidence intervals were not computed in this evaluation.
