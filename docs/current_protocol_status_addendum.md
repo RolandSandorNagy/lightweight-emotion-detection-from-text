@@ -32,13 +32,22 @@ The sentence in an earlier section of the research log saying beta would be sele
 
 Experiment 65 completed the six-by-five-seed training matrix and evaluated the 30 saved checkpoints on the official test split. Test inference ran on CPU, using the saved validation-selected global thresholds. The cell also evaluated the E0 per-label-threshold calibration control using thresholds selected on validation. The saved test summary includes per-label metrics. The reported test aggregates are descriptive means and sample standard deviations across seeds.
 
-The test-evaluation cell did **not** compute paired bootstrap confidence intervals. The following analyses remain planned and must be reported as pending until completed:
+The original test-evaluation cell did **not** compute paired bootstrap confidence intervals. A separate analysis cell subsequently completed the pre-registered 10,000-resample paired bootstrap over complete test examples, using identical resampled indices for paired models and averaging per-seed differences across the five fixed seeds:
 
-1. Paired test-example bootstrap confidence intervals for the pre-registered comparisons (10,000 paired resamples).
-2. Per-label test error/performance analysis from the saved metrics.
-3. Repeated-seed structure-source ablations and structural controls; the current Experiment 64 results are single-seed exploratory results.
-4. Repeated iterative-stratified split robustness evaluation.
-5. Final integrated paper/TDK report, distinguishing completed findings from exploratory and pending analyses.
+| Comparison (first minus second) | Mean Tail Macro-F1 difference | 95% percentile CI |
+|---|---:|---:|
+| E2 − E0 | −0.0188 | [−0.0299, −0.0078] |
+| E5 − E3 | −0.0246 | [−0.0500, +0.0021] |
+| E5 − E2 | +0.1077 | [+0.0687, +0.1417] |
+
+The E2−E0 and E5−E2 intervals exclude zero; the E5−E3 interval includes zero. These intervals quantify test-example resampling uncertainty conditional on the five trained seeds. They do not capture between-seed training variation, which is summarized separately by the reported standard deviations. No model, beta, or threshold was selected using these test results.
+
+The following analyses remain planned and must be reported as pending until completed:
+
+1. Per-label test error/performance analysis from the saved metrics.
+2. Repeated-seed structure-source ablations and structural controls; the current Experiment 64 results are single-seed exploratory results.
+3. Repeated iterative-stratified split robustness evaluation.
+4. Final integrated paper/TDK report, distinguishing completed findings from exploratory and pending analyses.
 
 The current test results do not show E5 as the best configuration on Tail Macro-F1: E4 has the highest mean test Tail Macro-F1, while E3 leads on Micro-F1 and Macro-F1 and E5 leads on Macro-AP and Tail Macro-AP. This is a valid mixed/negative outcome for the proposed combination and must not be reframed as an E5 performance improvement.
 

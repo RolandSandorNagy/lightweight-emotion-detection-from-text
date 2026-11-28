@@ -5553,6 +5553,44 @@ An earlier sentence in the Experiment 61 section says that beta would be selecte
 - The six E0–E5 configurations completed five seeds each (30/30 runs).
 - The official test-set evaluation of those saved checkpoints completed on CPU with validation-selected global thresholds. The E0 per-label-threshold control was also evaluated with thresholds chosen on validation.
 - Run-level test summaries include per-label metrics; detailed per-label interpretation has not yet been completed.
-- Paired bootstrap confidence intervals, repeated-seed structure-source/control experiments, and iterative-stratified split robustness remain pending. The Experiment 64 ablation/control results are single-seed exploratory evidence.
+- The paired bootstrap was subsequently completed and is recorded in Experiment 66. Repeated-seed structure-source/control experiments and iterative-stratified split robustness remain pending. The Experiment 64 ablation/control results are single-seed exploratory evidence.
 
 The current protocol/status addendum in `docs/current_protocol_status_addendum.md` gives the concise, reconciled account. This entry corrects the documentation only; it does not alter the locked protocol, training runs, or saved results.
+
+---
+
+## Experiment 66 – Paired bootstrap uncertainty analysis
+
+**Date:** 2026-11-28
+
+### Goal
+
+Quantify uncertainty in the pre-registered paired test-set comparisons after the final E0–E5 evaluation, without changing any model, beta, checkpoint, or threshold.
+
+### Procedure
+
+- Resampling unit: complete test example.
+- Resampling: 10,000 valid bootstrap samples drawn with replacement.
+- Pairing: identical sampled test-example indices were used for the paired configurations and all five corresponding seeds.
+- Invalid samples with no positive example for any predefined tail label were rejected and resampled.
+- Metric: Tail Macro-F1, using the validation-selected global threshold saved for each run.
+- Reported comparison statistic: mean of the five per-seed paired Tail Macro-F1 differences.
+- Test probabilities were read from the saved CPU cache. No training, model inference, or test-based selection was performed.
+
+### Results
+
+| Pre-registered comparison (first minus second) | Mean difference in Tail Macro-F1 | 95% percentile CI |
+|---|---:|---:|
+| E2 − E0 | −0.0188 | [−0.0299, −0.0078] |
+| E5 − E3 | −0.0246 | [−0.0500, +0.0021] |
+| E5 − E2 | +0.1077 | [+0.0687, +0.1417] |
+
+### Interpretation and limitations
+
+The E2−E0 interval is below zero, while the E5−E2 interval is above zero. The E5−E3 interval includes zero, so this bootstrap analysis does not establish a clear difference between those two configurations at the 95% interval level. The point estimate for E5−E3 is negative.
+
+These intervals quantify uncertainty from resampling test examples conditional on the five trained seeds. They do not include variation from training with different seeds; the across-seed standard deviations remain a separate description of that variation. The registered analysis does not compare E4 against E3.
+
+The result files were saved as `paired_bootstrap_test_cpu.json` and `paired_bootstrap_test_cpu_samples.npz` under the experiment summaries directory.
+
+The next steps are per-label test-result interpretation, repeated-seed structure-source/control evaluation, iterative-stratified split robustness, and integration of results and limitations into the paper/TDK report.

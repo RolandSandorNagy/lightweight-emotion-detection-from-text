@@ -37,16 +37,16 @@ In E5, DB Loss acts in the classification objective and rarity weights act in th
 - The unified Colab notebook and hash-checked protocol locks define the experiment pipeline.
 - All 30 final training runs completed.
 - The 30 checkpoints were evaluated on the official test split on CPU using validation-selected global thresholds. Per-label metrics and an E0 per-label-threshold calibration control are also saved.
-- E4 has the highest mean test Tail Macro-F1 (0.4694); E3 has the highest mean Micro-F1 (0.6015) and Macro-F1 (0.5181); E5 has the highest mean Macro-AP (0.5248) and Tail Macro-AP (0.4425). These are descriptive means across five seeds; paired bootstrap confidence intervals have not yet been computed.
-- The research log records the run-level results and a dated clarification of the beta-selection metric.
+- E4 has the highest mean test Tail Macro-F1 (0.4694); E3 has the highest mean Micro-F1 (0.6015) and Macro-F1 (0.5181); E5 has the highest mean Macro-AP (0.5248) and Tail Macro-AP (0.4425).
+- The pre-registered paired bootstrap was completed with 10,000 valid resamples. The mean Tail Macro-F1 difference was E2−E0 = −0.0188 (95% CI [−0.0299, −0.0078]), E5−E3 = −0.0246 (95% CI [−0.0500, +0.0021]), and E5−E2 = +0.1077 (95% CI [+0.0687, +0.1417]). These intervals measure test-example resampling uncertainty conditional on the five evaluated seeds; they do not replace the across-seed standard deviations.
+- The research log records the run-level results, beta-metric correction, and bootstrap analysis.
 
 ## Remaining analyses
 
-1. Compute the pre-registered 10,000-resample paired bootstrap confidence intervals on the test examples.
-2. Analyze the saved per-label test metrics and error patterns.
-3. Repeat the structure-source ablations and structural controls across seeds; current results are exploratory single-seed results.
-4. Run the planned iterative-stratified split robustness analysis.
-5. Integrate results, limitations, and pending analyses into the final paper/TDK report.
+1. Analyze the saved per-label test metrics and error patterns.
+2. Repeat the structure-source ablations and structural controls across seeds; current results are exploratory single-seed results.
+3. Run the planned iterative-stratified split robustness analysis.
+4. Integrate results, limitations, and pending analyses into the final paper/TDK report.
 
 See [the current protocol/status addendum](docs/current_protocol_status_addendum.md), [the research log](research_log.md), and the methodology document in `docs/` for details. The addendum clarifies the relationship between the frozen methodology, notebook implementation, and current results without changing the locked experiments.
 
