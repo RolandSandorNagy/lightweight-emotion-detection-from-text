@@ -1,4 +1,6 @@
-# Interim Summary – AI Lab I-II
+# Historical Interim Summary – AI Lab I-II
+
+> Historical exploratory snapshot (early subset-based experiments). The recommendations and 'current best' statements below describe that earlier stage, not the final full-dataset protocol. See [README](README.MD) and [current protocol/status](docs/current_protocol_status_addendum.md) for the current research.
 
 ## Project
 Constraint-Aware Emotion Detection (GoEmotions)
