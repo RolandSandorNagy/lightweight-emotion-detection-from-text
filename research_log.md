@@ -5709,3 +5709,43 @@ This entry preserves all historical experiment records. The thesis topic submitt
 - Remaining work includes classifier-weight geometry, related-label confusion, iterative-stratified split robustness, and literature verification. See `docs/research_scope_and_limitations.md` for interpretation boundaries.
 
 No experiment artifacts, historical metrics or locks are modified by this clarification.
+
+
+---
+
+## Experiment 69 – Classifier-weight geometry and representation-collapse diagnostics
+
+**Date:** 2026-12-06
+
+### Goal and procedure
+
+Complete the post-training geometry diagnostic planned in Methodology v3 §1.27. Inspect the 27 non-neutral classifier rows of all 30 final checkpoints and 20 repeated ablation checkpoints, with five matched initialization heads as a pre-training reference. No new training or inference was performed. The Colab cells verified checkpoint and initialization-head hashes against their saved metadata. The uploaded diagnostic reports were independently checked against each other and the available original manifest/graph locks. All five initialization cosine matrices and 400 saved trained-minus-initialization metric differences were recomputed successfully (row norms are taken from the saved reports, not recoverable from normalized cosine matrices).
+
+Artifacts: `summaries/classifier_weight_geometry_v1.json` (SHA-256 `cbf99b2602ce4bc60cfdbed8650f96f86a77a22ffb9ae8711a7f643ac8b77881`); `summaries/initialization_geometry_v1.json` (SHA-256 `25dda891daaef48a9e1c6ad95c40fd7dd85bd37b02201fe801afe850e0dc2353`). Raw checkpoint bytes were not independently downloaded for this external report audit.
+
+### Results
+
+Means over five seeds. Effective rank is exp(entropy of normalized singular values) of the row-normalized classifier matrix; its maximum is 27. Alignment is the mean of row-wise graph-weighted cosine averages against the original hybrid graph.
+
+| Configuration | Mean pairwise cosine | Effective rank | Hybrid alignment | Tail alignment | Non-tail alignment |
+|---|---:|---:|---:|---:|---:|
+| Initialization | 0.00137 | 26.88759 | -0.00215 | -0.00237 | -0.00206 |
+| E0 | 0.07481 | 26.60443 | 0.09835 | 0.12018 | 0.08916 |
+| E1 | 0.31162 | 24.24717 | 0.45225 | 0.45094 | 0.45280 |
+| E2 | 0.28346 | 24.51059 | 0.40747 | 0.45191 | 0.38875 |
+| E3 | 0.03020 | 26.84188 | 0.03296 | 0.04467 | 0.02803 |
+| E4 | 0.30776 | 23.94331 | 0.48546 | 0.47779 | 0.48869 |
+| E5 | 0.27183 | 24.21736 | 0.42924 | 0.48682 | 0.40500 |
+| A0 | 0.30769 | 24.60457 | 0.38293 | 0.41426 | 0.36974 |
+| A1 | 0.29732 | 24.53299 | 0.38527 | 0.44673 | 0.35939 |
+| C1 | 0.28630 | 24.58427 | 0.29198 | 0.34746 | 0.26861 |
+| C2 | 0.28431 | 24.52437 | 0.40603 | 0.45042 | 0.38735 |
+
+Initialization sample SD: mean cosine 0.003066, effective rank 0.008511, hybrid alignment 0.006373. E2 and E5 increase mean cosine and reduce effective rank relative to their matched baselines in all five seeds. The largest observed pairwise cosine across all 50 trained checkpoints is 0.68849; the lowest effective rank is 23.68090. No pair exceeds 0.9. These diagnostics indicate broad alignment and reduced geometric diversity, not severe classifier-row collapse. They do not measure encoder representation collapse.
+
+Rarity weighting (E2−E1 and E5−E4) reduces non-tail alignment by 0.06405 and 0.08369 respectively (five of five seeds each), while mean tail alignment changes by +0.00098 and +0.00902 (four of five seeds each). Effective rank increases by 0.26341 and 0.27405 on average. C1 aligns less with the original graph than E2 (0.29198 vs 0.40747), despite similar overall cosine and effective rank. The fixed graph assignment shapes classifier geometry, but Experiment 68 did not establish a predictive advantage for the original graph.
+
+### Interpretation and limitations
+
+Structural alignment is not sufficient for predictive improvement. The full E5 configuration remains below E3 on mean test Tail Macro-F1. The observed geometry does not establish a causal mechanism for predictive errors; classifier biases, encoder features and decision thresholds also matter. Checkpoints were selected by validation Tail Macro-F1 and may come from different epochs, so comparisons describe selected models rather than a fixed-epoch trajectory. Cosine is symmetric even though the structural graph is directed; the original directed non-edge statistic includes reverse-only edges. The diagnostics are descriptive, not independent pairwise significance tests. Related-label confusion and split robustness remain pending.
+

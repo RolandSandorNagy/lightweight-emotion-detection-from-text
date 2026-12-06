@@ -43,9 +43,11 @@ In E5, DB Loss acts in the classification objective and rarity weights act in th
 - Experiment 68 completed 20 additional training runs (A0, A1, C1, C2 across five matched seeds), reusing E2 as the hybrid reference. Validation Tail Macro-F1 means were 0.3751, 0.3715, 0.3755 and 0.3731 respectively, versus 0.3721 for E2. Neither a consistent hybrid advantage nor equivalence is established; this is a validation comparison with one fixed graph permutation.
 - The research log records the run-level results, beta-metric correction, bootstrap analysis, and per-label findings.
 
+- Experiment 69 completed classifier-weight geometry diagnostics on 50 selected checkpoints and five initialization heads. Structural regularization increased alignment and reduced effective rank, without evidence of severe classifier-row collapse. Rarity weighting reduced non-tail alignment; geometric alignment did not establish predictive improvement.
+
 ## Remaining analyses
 
-1. Complete representation-collapse diagnostics and related-label confusion analysis.
+1. Complete related-label confusion analysis.
 2. Run the planned iterative-stratified split robustness analysis under a separately documented protocol.
 3. Verify the closest related work and finalize the literature synthesis.
 4. Integrate results, limitations, and pending analyses into the final paper/TDK report.
