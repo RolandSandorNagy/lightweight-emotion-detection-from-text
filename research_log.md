@@ -5805,3 +5805,60 @@ Pearson / Spearman correlations of seed-averaged cosine changes with seed-averag
 ### Interpretation and limitations
 
 Greater geometric alignment is associated more strongly with increases in absent-alternative scores than with actual label substitution. Evidence for systematic substitution is weak and support-sensitive, especially under DB Loss. This complements Experiment 69: structural alignment occurs without severe classifier-row collapse or established predictive improvement. Related false-positive increases are a plausible contributor to the observed trade-offs, not a demonstrated causal mediation of Tail Macro-F1. Scores are not necessarily calibrated; threshold and recall changes also affect error rates. Ordered pairs share examples and labels, reverse directions share cosine changes, and five seeds reuse the same test examples. Correlations are descriptive, not independent significance tests. The official test benchmark was previously observed; no configuration is selected from these diagnostics. Split robustness remains pending.
+
+
+---
+
+## Experiment 71 – Iterative-stratified split robustness (interim progress)
+
+**Date:** 2026-12-06
+
+**Status:** 71A–C complete; 71D training implementation prepared, GPU preflight pending; 0/20 new training runs completed. No alternative-split model inference or test evaluation performed.
+
+### 71A – Protocol specification
+
+The design was recorded before generating alternative splits in [the Experiment 71 protocol](docs/experiment_71_split_robustness_protocol.md) (PR #9). Five split seeds (3407–3411), four principal configurations (E0, E2, E3, E5), fixed training seed 42, original fixed eight tail labels, and unchanged parent hyperparameters, including beta=0.01, alpha=0.5 and top-k=5. The official benchmark remains the primary evaluation.
+
+### 71B – Split generation
+
+The pinned simplified GoEmotions partitions were pooled in original train/validation/test order (54,263 unique IDs). First-order iterative stratification (iterative-stratification 0.1.9) used an 80/20 split followed by a 50/50 split of the held-out portion, with the same seed in both stages. All five planned splits were generated without seed replacement. Index inventories were externally checked for hashes, disjointness, exhaustiveness and pairwise test overlap; all label supports were subsequently checked against the pinned dataset in 71C.
+
+| Split seed | Train | Validation | Test | Exact shared train/test texts |
+|---:|---:|---:|---:|---:|
+| 3407 | 43433 | 5403 | 5427 | 42 |
+| 3408 | 43453 | 5381 | 5429 | 31 |
+| 3409 | 43424 | 5411 | 5428 | 37 |
+| 3410 | 43467 | 5406 | 5390 | 32 |
+| 3411 | 43361 | 5451 | 5451 | 36 |
+
+All 28 labels occur in every partition. Test grief support is 9–10 instead of 6 in the official test; relief support is 18 instead of 11. All five training partitions have identical marginal positive label counts. Alternative test sets share 470–568 examples per pair (Jaccard 0.0454–0.0554). The official train/test partitions already share 32 unique exact texts. These overlaps are reported, not removed; ID disjointness is not text-level independence.
+
+Artifacts under `split_robustness_v1/`:
+- `configs/split_generation_protocol_lock.json`: SHA-256 `04067e62470d18fef209758625e1137188fd962d4730c2c27334244d3b5e36a5`
+- `configs/pooled_dataset_lock.json`: SHA-256 `35ffcc6a157eb05017ec765e2dd6e75a154a299c9b6a1c562645dc60957e0b48`
+- `summaries/split_generation_manifest.json`: SHA-256 `1f81ca70cd4ecd10afcee0c7d8dc57bad179f6093c109e1b5e28e6b8d4ad542a`
+- Five immutable split index JSON files.
+
+### 71C – Split-specific training assets
+
+The Colab cell verified all partition dataset hashes and label supports, and exactly reconstructed the original empirical graph and rarity weights before constructing new assets. Each new training partition independently supplies its empirical co-occurrences, conditional probabilities, percentile ranks, hybrid graph, rarity weights and DB Loss positive/negative frequencies. The verified frozen definition-based semantic matrix is reused. The exported five asset bundles were checked for file/array hashes and internal numerical consistency; raw dataset co-occurrences were not separately reconstructed outside Colab.
+
+| Split seed | Active edges | Shared official edges | Edge Jaccard |
+|---:|---:|---:|---:|
+| 3407 | 135 | 128 | .901408 |
+| 3408 | 135 | 131 | .942446 |
+| 3409 | 135 | 126 | .875000 |
+| 3410 | 135 | 127 | .888112 |
+| 3411 | 135 | 126 | .875000 |
+
+Pairwise alternative graph edge Jaccard ranges from .836735 to .901408. Rarity weights are identical across the five new splits because their marginal positive counts are identical; weights range from .409859 to 2.990024. DB Loss negative frequencies and training sample counts vary with split size. These are preparation diagnostics, not predictive robustness results.
+
+Artifacts: `configs/asset_generation_protocol_lock.json` (SHA-256 `6170d360458dedc972fd7c176e6964076aae729d7c2ab2ff8320cd350d6e65fc`), `summaries/training_assets_manifest.json` (SHA-256 `20771497d182a20bfc3472e3aa159f9a186f6e2bb63fe50eec18dd28c4f9f290`), and five split-specific input directories containing structural NPZ, DB frequency pickle and asset lock.
+
+### 71D – Training implementation preparation
+
+A standalone Python training cell (`experiment_71d_training.py`) was prepared for Colab with a preflight-only mode and run-level resumability. Syntax, synthetic structural loss/gradient parity and threshold-selection checks were reported as passing during implementation. Real GPU preflight, actual initialization/model/loss checks in Colab, and all 20 training runs remain pending. GPU availability is the current blocker. Do not start training before reviewing successful preflight output and the generated training protocol lock. The notebook and standalone code are not committed by this documentation update.
+
+### Next steps and interpretation boundaries
+
+Complete GPU preflight, then train all 20 configurations with validation-only selection and freeze the selections before separate test evaluation (71E). Report paired within-split differences and all planned runs. Overlapping partitions, historical dataset exposure, exact-text duplicates, and one fixed training seed limit interpretation; this is a secondary split sensitivity study, not independent external validation. No new predictive performance claim is made at this stage.
