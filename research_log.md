@@ -5694,3 +5694,18 @@ Extend the single-seed graph comparison in Experiment 64 to five matched trainin
 C1 scored above E2 in four of five matched runs, with a mean advantage of 0.0034. The original assignment of emotion labels to graph nodes showed no consistent advantage over this fixed permutation. The empirical-only graph also scored above the hybrid in four seeds. All four mean differences from E2 were smaller than 0.0035 in absolute Tail Macro-F1.
 
 This is a descriptive validation comparison under the fixed BCE protocol. The five training seeds measure variability for one permutation. Other permutations, formal equivalence, and test-set performance for these 20 runs were outside this analysis.
+
+
+---
+
+## Documentation reconciliation – 2026-12-06
+
+This entry preserves all historical experiment records. The thesis topic submitted on 19 October 2026 is **Structured Label Learning for Rare Emotion Detection in Multi-Label Text Classification**. The April proposal and early constraint-aware experiments describe an earlier research direction.
+
+- Experiment 62 records an earlier E2 beta sweep; the final locked E5 development sweep used seed 2026 and validation Tail Macro-F1. Both selected beta = 0.01.
+- Earlier exploratory experiments (including 61–64) reported official test results. The final locked selection procedure uses validation data, but the official test set was not historically untouched. Potential influence of earlier test observations on later design decisions cannot be excluded.
+- The bootstrap comparisons in Experiment 66 were specified in Methodology v3; formal external preregistration is not established by the repository. The intervals are conditional on the five trained seeds and on resampled support for every tail label.
+- Experiment 68 is a completed repeated validation comparison, not a repeated test evaluation. E4−E3 was not a pre-specified bootstrap comparison. No numerical non-inferiority margin was specified for overall performance.
+- Remaining work includes classifier-weight geometry, related-label confusion, iterative-stratified split robustness, and literature verification. See `docs/research_scope_and_limitations.md` for interpretation boundaries.
+
+No experiment artifacts, historical metrics or locks are modified by this clarification.
