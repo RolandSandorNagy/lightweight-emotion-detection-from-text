@@ -5749,3 +5749,59 @@ Rarity weighting (E2−E1 and E5−E4) reduces non-tail alignment by 0.06405 and
 
 Structural alignment is not sufficient for predictive improvement. The full E5 configuration remains below E3 on mean test Tail Macro-F1. The observed geometry does not establish a causal mechanism for predictive errors; classifier biases, encoder features and decision thresholds also matter. Checkpoints were selected by validation Tail Macro-F1 and may come from different epochs, so comparisons describe selected models rather than a fixed-epoch trajectory. Cosine is symmetric even though the structural graph is directed; the original directed non-edge statistic includes reverse-only edges. The diagnostics are descriptive, not independent pairwise significance tests. Related-label confusion and split robustness remain pending.
 
+
+
+---
+
+## Experiment 70 – Related-label confusion and error analysis
+
+**Date:** 2026-12-06
+
+### Procedure and verification
+
+Post-hoc descriptive diagnostic using the 30 existing CPU test probability caches (E0–E5, five matched training seeds), fixed validation-selected global thresholds and pinned official test examples. No new training, model inference or threshold selection. All 702 ordered non-neutral label pairs were considered. For a true target i and an absent alternative j, substitution is P(pred_i=0,pred_j=1 | y_i=1,y_j=0); related false positives are P(pred_j=1 | y_i=1,y_j=0), and target recall is conditional on the same exclusive subset. Joint recall uses examples positive for both. Other labels may be present. Undefined rates remain null; in particular, precision is undefined when no positives are predicted, and joint recall is undefined when no joint positives exist.
+
+Artifact: `summaries/related_label_confusion_v1.json`, SHA-256 `2664cd1af542de19a6edc32667e37b0682104026949fb5ba99d166d7cc94c8cb`. External audit verified source-file hashes, all 30 cache hash references against the bootstrap report, 21,060 unique pair records and outcome partitions, rates derived from counts, 840 label F1 records, 30 Tail Macro-F1 values derived from label F1, 147,420 matched metric differences (including nulls) and all 48 geometry/error correlation records. Raw cache bytes were not independently downloaded.
+
+### Selected pairs
+
+Mean substitution rates over five seeds, with exclusive test support (not multiplied by seeds):
+
+| Target → alternative | Support | E0 | E1 | E2 | E3 | E4 | E5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| grief → sadness | 2 | .30 | .40 | .40 | .10 | .10 | .20 |
+| sadness → grief | 152 | 0 | 0 | 0 | 0 | 0 | 0 |
+| nervousness → fear | 20 | .25 | .22 | .29 | .11 | .10 | .10 |
+| fear → nervousness | 75 | 0 | 0 | 0 | 0 | 0 | 0 |
+| remorse → embarrassment | 56 | 0 | 0 | 0 | 0 | 0 | 0 |
+| embarrassment → remorse | 37 | .05405 | .05405 | .05405 | .05405 | .05405 | .05405 |
+
+Grief has six positive test examples, four jointly labeled sadness. The two exclusive grief examples have sadness scores above grief in every evaluated run, even without structural regularization; none is detected as grief. A ten-percentage-point difference in the seed-averaged substitution rate amounts to one extra event across ten model-example evaluations, not ten independent examples. For nervousness → fear, alternative outranking falls from .85/.84/.84 for E0/E1/E2 to .29/.29/.33 for E3/E4/E5. This descriptive comparison favors the DB classification objective for this pair; it does not establish a general causal explanation.
+
+### Graph categories and geometry associations
+
+Tail-target macro-averages over ordered pairs, then over seeds (not pooled example-level rates), using the original hybrid graph:
+
+| Config | Substitution neither | One-way | Reciprocal | Related FP neither | One-way | Reciprocal |
+|---|---:|---:|---:|---:|---:|---:|
+| E0 | .02847 | .06828 | .10209 | .03557 | .09350 | .32358 |
+| E1 | .03469 | .08179 | .11119 | .04556 | .12580 | .38403 |
+| E2 | .02840 | .07439 | .12315 | .03486 | .10236 | .34824 |
+| E3 | .01353 | .03019 | .05444 | .01685 | .04803 | .18115 |
+| E4 | .01589 | .02852 | .05172 | .02210 | .05640 | .19760 |
+| E5 | .01818 | .03453 | .06803 | .02781 | .07488 | .23257 |
+
+Reciprocal pairs already have higher error rates in the unstructured baselines; graph category is not a randomized treatment. E2−E0 reciprocal tail substitution increases by .02106 (5/5 seeds), related FP by .02466 (4/5); E5−E3 increases by .01359 and .05142 (3/5 each). Rarity weighting does not uniformly mitigate predictive errors: E2−E1 reduces reciprocal related FP by .03580 but increases substitution by .01196; E5−E4 increases both (.03497 and .01631).
+
+Exploratory support sensitivity, retaining only pairs with at least 20 exclusive positives: reciprocal substitution means E0/E2=.06911/.07701 and E3/E5=.04685/.04604; reciprocal related FP means E0/E2=.32751/.33961 and E3/E5=.19468/.23800. The substitution pattern weakens, whereas the related FP increases remain. This is a post-hoc restriction changing the target/pair composition, not a pre-specified robustness test.
+
+Pearson / Spearman correlations of seed-averaged cosine changes with seed-averaged prediction changes over 208 ordered tail-target pairs:
+
+| Comparison | Alternative score | Related FP | Substitution | Alternative outranking |
+|---|---|---|---|---|
+| E2−E0 | .65190 / .69682 | .31133 / .25502 | .22209 / .11960 | .22537 / .25317 |
+| E5−E3 | .37643 / .38054 | .33039 / .23401 | .10997 / −.00850 | .05026 / .06892 |
+
+### Interpretation and limitations
+
+Greater geometric alignment is associated more strongly with increases in absent-alternative scores than with actual label substitution. Evidence for systematic substitution is weak and support-sensitive, especially under DB Loss. This complements Experiment 69: structural alignment occurs without severe classifier-row collapse or established predictive improvement. Related false-positive increases are a plausible contributor to the observed trade-offs, not a demonstrated causal mediation of Tail Macro-F1. Scores are not necessarily calibrated; threshold and recall changes also affect error rates. Ordered pairs share examples and labels, reverse directions share cosine changes, and five seeds reuse the same test examples. Correlations are descriptive, not independent significance tests. The official test benchmark was previously observed; no configuration is selected from these diagnostics. Split robustness remains pending.

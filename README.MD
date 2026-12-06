@@ -45,12 +45,13 @@ In E5, DB Loss acts in the classification objective and rarity weights act in th
 
 - Experiment 69 completed classifier-weight geometry diagnostics on 50 selected checkpoints and five initialization heads. Structural regularization increased alignment and reduced effective rank, without evidence of severe classifier-row collapse. Rarity weighting reduced non-tail alignment; geometric alignment did not establish predictive improvement.
 
+- Experiment 70 completed related-label error diagnostics using the 30 saved CPU test caches. Geometry changes were associated more strongly with absent-alternative scores than with substitution; related false-positive increases were observed, but substitution findings were support-sensitive and do not establish causal mediation.
+
 ## Remaining analyses
 
-1. Complete related-label confusion analysis.
-2. Run the planned iterative-stratified split robustness analysis under a separately documented protocol.
-3. Verify the closest related work and finalize the literature synthesis.
-4. Integrate results, limitations, and pending analyses into the final paper/TDK report.
+1. Run the planned iterative-stratified split robustness analysis under a separately documented protocol.
+2. Verify the closest related work and finalize the literature synthesis.
+3. Integrate results, limitations, and pending analyses into the final paper/TDK report.
 
 See [the current protocol/status addendum](docs/current_protocol_status_addendum.md), [the research log](research_log.md), and the methodology document in `docs/` for details. The addendum clarifies the relationship between the frozen methodology, notebook implementation, and current results without changing the locked experiments.
 
