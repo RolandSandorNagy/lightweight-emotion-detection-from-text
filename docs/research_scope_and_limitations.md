@@ -16,7 +16,7 @@ Current reporting question (clarification, not a retroactive change to the locke
 - Empirical relations use P(j|i), with row i the target and column j the source. Graph adjacency direction (i,j) must not be confused with the direction of structural influence, from source j toward target i.
 - Source detachment blocks the structural gradient through the source vector for that edge only. The same vector may be updated as a target elsewhere or by classification loss. The graph does not enforce that sources are more frequent than targets. Thus frequency-aware directed structural regularization is a more precise description than guaranteed head-to-tail transfer.
 - Positive off-diagonal percentile ranks are mapped by (rank - 1)/(N - 1) when N > 1, with original zero entries kept at zero. Zero preservation does not in general guarantee that every positive input stays positive.
-- Attractive cosine regularization can reduce label separation; sparsification and source detachment do not by themselves establish that collapse is absent. Checkpoint geometry and related-label error diagnostics are required to evaluate this possibility.
+- Attractive cosine regularization can reduce label separation; sparsification and source detachment do not by themselves establish that collapse is absent. Experiment 69 completed checkpoint geometry diagnostics: broad alignment and reduced effective rank, but no evidence of severe classifier-row collapse. Related-label error diagnostics remain necessary.
 - The literature review identifies a candidate methodological contribution, not proof of global novelty. Verify the closest related work before making stronger originality claims.
 
 ## Evaluation boundaries
@@ -32,7 +32,7 @@ Current reporting question (clarification, not a retroactive change to the locke
 ## Outstanding work
 
 1. Verify the nearest related publications and refine the literature comparison.
-2. Complete classifier-weight geometry and related-label confusion diagnostics using saved artifacts where possible.
+2. Complete related-label confusion diagnostics using saved artifacts; classifier-weight geometry diagnostics were completed in Experiment 69.
 3. Specify and execute the five iterative-stratified split robustness evaluations without additional test-based tuning.
 4. Integrate the results, uncertainties and limitations into the final thesis/report.
 
