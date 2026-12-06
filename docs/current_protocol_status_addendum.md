@@ -52,13 +52,12 @@ A per-label analysis was subsequently completed from the saved CPU test summary.
 
 Experiment 68 completed the repeated-seed structure-source/control comparison on validation data: 20 additional runs and five reused E2 references. Mean validation Tail Macro-F1 was 0.3721 (E2), 0.3751 (A0), 0.3715 (A1), 0.3755 (C1), and 0.3731 (C2). C1 and A0 each exceeded E2 in four of five matched seeds. This does not establish a hybrid advantage, formal equivalence, or test-set performance for the new runs. C1 uses one fixed graph permutation.
 
-Experiment 69 completed classifier-weight geometry diagnostics on 50 saved checkpoints and five initialization heads. See the research log for the descriptive results and limitations. No severe classifier-row collapse was observed; predictive confusion remains untested.
+Experiment 69 completed classifier-weight geometry diagnostics on 50 saved checkpoints and five initialization heads. See the research log for the descriptive results and limitations. No severe classifier-row collapse was observed; Experiment 70 subsequently evaluated related-label errors: alignment changes were more strongly associated with alternative scores than substitution. Small supports, threshold effects and dependent pairs limit interpretation.
 
 Remaining analyses:
 
-1. Related-label confusion analysis.
-2. Repeated iterative-stratified split robustness evaluation.
-3. Literature verification and final integrated paper/TDK report.
+1. Repeated iterative-stratified split robustness evaluation.
+2. Literature verification and final integrated paper/TDK report.
 
 The current test results do not show E5 as the best configuration on Tail Macro-F1: E4 has the highest mean test Tail Macro-F1, while E3 leads on Micro-F1 and Macro-F1 and E5 leads on Macro-AP and Tail Macro-AP. This is a valid mixed/negative outcome for the proposed combination and must not be reframed as an E5 performance improvement.
 
