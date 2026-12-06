@@ -5660,3 +5660,37 @@ The BCE configurations E0–E2 have zero mean F1 for grief and relief, whereas t
 Average Precision is higher for the DB Loss configurations on most tail labels, especially grief and relief, but not uniformly; for example, E0 has the highest mean AP for remorse. The E0 per-label-threshold control helps some labels and harms others, so it is not a uniform substitute for improved label ranking or representation.
 
 The smallest test supports (6 grief, 11 relief, and 16 pride positives) make the corresponding per-label estimates especially sensitive to individual examples. The reported SDs describe variation across the five seeds; no per-label confidence intervals were computed. These results are descriptive and should not be interpreted as separate significance tests for each label.
+
+---
+
+## Experiment 68 – Repeated-seed structure-source ablation and structural controls
+
+**Date:** 2026-12-06
+
+### Goal
+
+Extend the single-seed graph comparison in Experiment 64 to five matched training seeds. Assess whether the hybrid graph improves validation Tail Macro-F1 over either source alone, and whether performance depends on assigning its weighted connections to the original emotion labels.
+
+### Procedure
+
+- Trained A0, A1, C1 and C2 for seeds 42, 7, 99, 123 and 1234 (20 completed runs). Reused the five verified E2 runs as the shared hybrid reference (A2 / C0).
+- Kept the BCE objective, asymmetric structural loss, tail-aware rarity weighting and structural coefficient (`beta = 0.01`) fixed. Used the saved best validation Tail Macro-F1 at the validation-selected global threshold for each run.
+- For C1, applied one fixed permutation (graph seed 42) to both axes of the hybrid adjacency matrix. This reassigns emotion labels to graph nodes while preserving the weighted directed graph up to relabeling. All five training seeds used the same control graph.
+- For C2, retained the hybrid edge locations and set each active edge weight to one.
+- Computed each difference as variant minus E2 for the same training seed, then averaged the five differences. The run summaries are recorded in `summaries/structure_ablation_repeated_manifest.json`.
+
+### Validation results
+
+| Configuration | Mean Tail Macro-F1 | Sample SD | Mean paired difference vs E2 | Seeds above E2 |
+|---|---:|---:|---:|---:|
+| E2 – hybrid reference (A2 / C0) | 0.3721 | 0.0284 | — | — |
+| A0 – empirical only | 0.3751 | 0.0247 | +0.0031 | 4/5 |
+| A1 – semantic only | 0.3715 | 0.0244 | −0.0005 | 3/5 |
+| C1 – permuted hybrid | 0.3755 | 0.0233 | +0.0034 | 4/5 |
+| C2 – uniform weights on hybrid edges | 0.3731 | 0.0242 | +0.0011 | 2/5 |
+
+### Observations and limitations
+
+C1 scored above E2 in four of five matched runs, with a mean advantage of 0.0034. The original assignment of emotion labels to graph nodes showed no consistent advantage over this fixed permutation. The empirical-only graph also scored above the hybrid in four seeds. All four mean differences from E2 were smaller than 0.0035 in absolute Tail Macro-F1.
+
+This is a descriptive validation comparison under the fixed BCE protocol. The five training seeds measure variability for one permutation. Other permutations, formal equivalence, and test-set performance for these 20 runs were outside this analysis.
