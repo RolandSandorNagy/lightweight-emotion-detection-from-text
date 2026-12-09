@@ -5862,3 +5862,28 @@ A standalone Python training cell (`experiment_71d_training.py`) was prepared fo
 ### Next steps and interpretation boundaries
 
 Complete GPU preflight, then train all 20 configurations with validation-only selection and freeze the selections before separate test evaluation (71E). Report paired within-split differences and all planned runs. Overlapping partitions, historical dataset exposure, exact-text duplicates, and one fixed training seed limit interpretation; this is a secondary split sensitivity study, not independent external validation. No new predictive performance claim is made at this stage.
+
+
+---
+
+## Notebook reproducibility maintenance and submission scope
+
+**Date:** 2026-12-09
+
+**Status:** Existing official-split experiments and 71B–C preparation retained; 71D GPU preflight pending; 0/20 alternative-split training runs reported complete.
+
+During a Colab rerun, exact serialized-report comparisons in initialization geometry and related-label confusion blocked reuse of existing diagnostic artifacts. The comparison code was revised to permit small floating-point differences while retaining structural and content checks and preserving existing files. Both revised cells subsequently completed according to the notebook operator. No new predictive result is claimed from these maintenance runs.
+
+The 71B generation cell then stopped at its immutable protocol lock after a runtime dependency change (the current datasets version was 5.0.1). Rather than replacing historical provenance or regenerating the splits, separate saved-artifact verification paths were introduced for 71B and 71C. The operator reported successful completion of both revised cells. These paths reuse previously generated inputs; they do not establish fresh generation reproducibility under the changed environment. Historical generation locks remain the reference for their original environments.
+
+The 71D cell was revised to support verification and reuse of completed runs separately from new training. The revised cell has not yet passed a real GPU preflight. The GPU session expired before this could be performed; the notebook was saved and downloaded by the operator. A clean end-to-end Run all validation is still outstanding. Do not treat successful saved-artifact checks as evidence of new model training or alternative-split evaluation.
+
+### Completion plan
+
+- Retain the official-split 30-run study, paired bootstrap, validation-only structure ablations and post-hoc geometry/error diagnostics as the completed primary research evidence.
+- Prepare a separate 71E evaluation implementation that refuses evaluation until all 20 planned 71D runs and validation-selected checkpoints are verified. No test-based selection or tuning.
+- Resume 71D with training disabled for initial GPU preflight; review its output and lock before enabling training.
+- Prepare the final report, methodology reconciliation and reproducibility instructions in parallel with GPU availability. Target submission December 11, 2026, with December 18 as the final planning deadline.
+- If computing resources prevent completion, explicitly report Experiment 71 as incomplete, separate preparation diagnostics from predictive evidence, and confirm any required scope change with the supervisor. Do not invent or extrapolate missing results.
+
+This entry records operator-reported execution status and implementation maintenance, not a new experiment or a fresh independent runtime audit. No notebook or checkpoint files are included in this documentation-only change.
