@@ -5887,3 +5887,53 @@ The 71D cell was revised to support verification and reuse of completed runs sep
 - If computing resources prevent completion, explicitly report Experiment 71 as incomplete, separate preparation diagnostics from predictive evidence, and confirm any required scope change with the supervisor. Do not invent or extrapolate missing results.
 
 This entry records operator-reported execution status and implementation maintenance, not a new experiment or a fresh independent runtime audit. No notebook or checkpoint files are included in this documentation-only change.
+
+
+---
+
+## Experiment 71D – GPU preflight and initial training; research manuscript draft
+
+**Date:** 2026-12-10
+
+**Status:** 71A–C complete; 71D GPU preflight passed; 3/20 alternative-split training runs reported saved; 71E test evaluation pending. This supersedes the execution status recorded on December 9 without changing historical entries.
+
+### GPU preflight and protocol
+
+The Colab execution used a Tesla T4 (CUDA 13.0, PyTorch 2.14.1+cu130, Transformers 5.22.1, Python 3.13.18). Runtime dependencies recorded in the operator-provided output: NumPy 2.4.6, datasets 5.0.1, safetensors 0.8.0, tokenizers 0.23.3, SciPy 1.16.3, scikit-learn 1.6.1 and huggingface-hub 1.33.0. Matmul TF32 was disabled and cuDNN TF32 was enabled.
+
+The saved 71B/71C artifact chain and all five train-only asset bundles were verified. The initial GPU preflight passed initialization and forward/backward smoke checks for all 20 split/configuration combinations, without an optimizer step. The subsequent training session reported that the existing protocol matched the runtime and implementation, and reused the successful preflight after rechecking the dataset and assets.
+
+Training lock: `split_robustness_v1/configs/robustness_training_protocol_lock.json`, SHA-256 `e21bf3283ca1c38d6e98280c6296de3781c105c3d4e14bb4b10752d156d7f869`.
+
+### Initial training progress
+
+All runs below use split seed 3407 and training seed 42. Selection uses validation Tail Macro-F1; these are not test results.
+
+| Configuration | Best observed validation Tail Macro-F1 | Epoch | Global threshold | Status |
+|---|---:|---:|---:|---|
+| E0 | 0.379577 | 3 | 0.15 | Saved |
+| E2 | 0.368702 | 3 | 0.15 | Saved |
+| E3 | 0.456687 | 2 | 0.45 | Saved |
+| E5 | 0.452896 | 2 | 0.45 | Interrupted; provisional only |
+
+The supplied training output confirms saved E2 and E3 runs (2/20 and 3/20 respectively) and verification of the previously saved E0 run. The Colab session disconnected during E5 epoch 3, after the last logged batch 2400/2715; there is no completion or save confirmation for E5. The cause of the disconnection is not established by the log.
+
+The current implementation resumes at completed-run boundaries, not within a batch or epoch. On the next compatible GPU runtime, reverify the saved artifacts and protocol before training, skip verified completed runs and restart the unfinished E5 run if no valid completed artifact exists. Do not overwrite protocol locks or alter the experimental design to accommodate the interruption. GPU availability is the remaining training dependency.
+
+No alternative-split test evaluation has been reported. The validation observations from one split, including the incomplete E5 run, do not establish predictive robustness. Complete and freeze all 20 selections before 71E; retain the planned paired comparisons and descriptive interpretation.
+
+### Manuscript preparation
+
+A detailed English ACL-style preliminary manuscript, *Structured Label Learning for Rare Emotion Detection in Multi-Label Text Classification* (draft v0.9), was prepared in Overleaf. The latest exported PDF contains 50 pages, 11 figures and 31 tables. It documents the completed official-split 30-run study, 20 additional validation-only ablation runs, paired bootstrap analysis, classifier-weight geometry, related-label error diagnostics, the alternative-split preparation and protocol, discussion, conclusions, limitations and ethical considerations.
+
+The operator reported successful compilation after replacing inline TikZ/pgfplots plots with vector PDF figures, removing a duplicate bibliography-style declaration, correcting a duplicate figure and unresolved table reference in the split-robustness section, and adjusting the rare-label support figure layout. The latest draft was inspected for these specific presentation issues. This is a preliminary manuscript, not a fully audited publication-ready paper. No new alternative-split predictive result is claimed in it.
+
+### Next steps
+
+- Send the preliminary manuscript and weekly progress update to the supervisor on December 11, requesting feedback on scope, structure and expected final length.
+- Resume 71D on a compatible GPU; perform 71E only after all 20 selections are verified and frozen.
+- Prepare a separate condensed manuscript version while preserving the detailed draft; integrate the robustness results if available.
+- Complete the reproducibility and supplementary appendices, verify citations and reconcile reported numerical values and protocol details against the saved artifacts.
+- Complete the final report by the December 18 planning deadline, explicitly disclosing any unfinished experiments if GPU resources remain limiting.
+
+This documentation entry records operator-reported execution and manuscript status, supported by supplied Colab output and the exported draft. It is not an independent rerun or audit of the Drive checkpoint files. No notebook, training code, protocol lock, checkpoint or manuscript file is modified by this repository update.
