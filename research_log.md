@@ -5937,3 +5937,70 @@ The operator reported successful compilation after replacing inline TikZ/pgfplot
 - Complete the final report by the December 18 planning deadline, explicitly disclosing any unfinished experiments if GPU resources remain limiting.
 
 This documentation entry records operator-reported execution and manuscript status, supported by supplied Colab output and the exported draft. It is not an independent rerun or audit of the Drive checkpoint files. No notebook, training code, protocol lock, checkpoint or manuscript file is modified by this repository update.
+
+
+---
+
+## Experiment 71D–E – Completed split-robustness evaluation
+
+**Date:** 2026-12-15
+
+**Status:** All 20 alternative-split training runs and all 20 test evaluations complete. This supersedes the interim December 10 status. The primary official-split experiment (30 runs) and the additional validation-only structure ablations (20 runs) remain unchanged. The three planned training series now contain 70 completed runs in total, excluding earlier development experiments.
+
+### Execution and provenance
+
+The interrupted 3407 E5 run was subsequently found to have a valid saved result; its selected validation Tail Macro-F1 was 0.452896, epoch 2, threshold 0.45. Subsequent Colab sessions reused verified completed runs and restarted unfinished runs at run boundaries. The December 14 training output confirmed 20/20 completed runs and the final training manifest. The December 15 CPU evaluation output confirmed 20/20 test runs, using the previously selected checkpoints and thresholds. No test-based selection or additional hyperparameter tuning is reported. All five split seeds (3407–3411) and four configurations (E0, E2, E3, E5) are represented; training seed 42 is fixed.
+
+The exported summary archive contains four JSON files and 20 NPZ probability caches. SHA-256 values of the four JSON files were checked against the previously recorded generation/training/evaluation hashes:
+
+| Artifact (relative to split_robustness_v1/summaries/) | SHA-256 |
+|---|---|
+| split_generation_manifest.json | `1f81ca70cd4ecd10afcee0c7d8dc57bad179f6093c109e1b5e28e6b8d4ad542a` |
+| training_assets_manifest.json | `20771497d182a20bfc3472e3aa159f9a186f6e2bb63fe50eec18dd28c4f9f290` |
+| robustness_training_manifest.json | `f9713b87ceddd4936341b807c3a55cbe078e9fd78a27645ea5b0a47792f092ff` |
+| robustness_test_metrics_cpu.json | `bef6fa2451d5f684280c46196b7b4819172582b2e49f8d568c45bd7f54613e66` |
+
+Training protocol SHA-256: `e21bf3283ca1c38d6e98280c6296de3781c105c3d4e14bb4b10752d156d7f869`. Evaluation protocol SHA-256 recorded in the evaluation report: `0c81b6f57fd3a98d86d58e93a519d292fa612fc95915d12f3b05a8cb732ae1f0`. The latter is a recorded reference, not a hash independently recomputed from the lock file in this export.
+
+The exported manifests declare completion and no test-based selection; the evaluation manifest references the matching training manifest hash. The archive inspection and saved reports support the results below. The operator's notebook output also reports verification of the upstream asset chain and completed checkpoints. This does not constitute a fresh inference run or independent verification of the checkpoint bytes or reconstruction of individual ground-truth labels; those files are not included in the summary archive. The cache and metric checks reported in the preceding review concern saved-artifact integrity and internal consistency, not a new experiment.
+
+### Test Tail Macro-F1 by split
+
+| Split seed | E0 | E2 | E3 | E5 |
+|---:|---:|---:|---:|---:|
+| 3407 | 0.36184 | 0.35640 | 0.43176 | 0.43390 |
+| 3408 | 0.39987 | 0.37851 | 0.52339 | 0.50175 |
+| 3409 | 0.33998 | 0.31139 | 0.48655 | 0.48601 |
+| 3410 | 0.34924 | 0.35211 | 0.47255 | 0.49004 |
+| 3411 | 0.38192 | 0.37099 | 0.46283 | 0.45005 |
+
+### Aggregate test metrics
+
+Mean ± sample SD across five split seeds, fixed training seed. These are descriptive statistics, not confidence intervals.
+
+| Metric | E0 | E2 | E3 | E5 |
+|---|---:|---:|---:|---:|
+| Tail Macro-F1 | 0.36657 ± 0.02436 | 0.35388 ± 0.02605 | 0.47541 ± 0.03353 | 0.47235 ± 0.02890 |
+| Micro-F1 | 0.56172 ± 0.02102 | 0.55375 ± 0.02251 | 0.60288 ± 0.00450 | 0.60247 ± 0.00473 |
+| Macro-F1 | 0.46667 ± 0.01236 | 0.45866 ± 0.01526 | 0.52159 ± 0.00945 | 0.52006 ± 0.00943 |
+| Macro-AP | 0.49179 ± 0.00643 | 0.48898 ± 0.00768 | 0.52466 ± 0.00980 | 0.52237 ± 0.00869 |
+| Tail Macro-AP | 0.38483 ± 0.01777 | 0.37603 ± 0.01980 | 0.45717 ± 0.03207 | 0.44993 ± 0.02751 |
+| Macro-MCC | 0.45853 ± 0.00858 | 0.45280 ± 0.01061 | 0.50561 ± 0.00937 | 0.50416 ± 0.00944 |
+
+### Prespecified matched Tail Macro-F1 comparisons
+
+| Comparison | Mean difference | Sample SD | Positive / negative / ties | Official-split mean difference |
+|---|---:|---:|---:|---:|
+| E2−E0 | −0.01269 | 0.01251 | 1 / 4 / 0 | −0.0188 |
+| E5−E3 | −0.00306 | 0.01496 | 2 / 3 / 0 | −0.0246 |
+| E5−E2 | +0.11847 | 0.04119 | 5 / 0 / 0 | +0.1077 |
+
+For E5−E2 all six reported test metrics improve in all five matched splits. E3 has the highest observed mean for all six metrics; E5 does not show a consistent additional benefit over E3. The mean direction of each principal contrast agrees with the official benchmark, while the mean negative E5−E3 difference is smaller in the alternative-split study. This is evidence of directional robustness within the investigated setting, not proof of equivalence or statistically significant superiority across independent partitions. The official benchmark averages across training seeds; the alternative study averages across splits with one training seed, so their variability is not directly interchangeable.
+
+### Interpretation, limitations, and closure
+
+The results support the value of imbalance-aware classification and do not support a consistent incremental predictive benefit from the proposed frequency-aware attractive structural regularizer. Geometry and related-label diagnostics remain descriptive; no causal explanation is established. Alternative partitions overlap, exact-text duplicates are retained and reported, and the pooled dataset has historical development/test exposure. No independent external validation, generalization to other datasets, formal equivalence, or naive independent-split inference is claimed. No further training or test-driven redesign is planned within the current research scope.
+
+The preliminary manuscript was shared with the supervisor on December 11 (operator report). The remaining work is to integrate the final robustness results into the manuscript, reconcile the abstract/discussion/conclusion and limitations, prepare the concise final version and reproducibility appendices, audit references and numerical claims, and provide the requested December 16 midweek Teams update ahead of the December 18 target submission. Preserve the earlier manuscript and immutable experimental artifacts.
+
+This is a documentation-only update. No experimental code, model checkpoint, protocol lock, probability cache, or manuscript is changed by this PR.
