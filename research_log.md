@@ -6004,3 +6004,49 @@ The results support the value of imbalance-aware classification and do not suppo
 The preliminary manuscript was shared with the supervisor on December 11 (operator report). The remaining work is to integrate the final robustness results into the manuscript, reconcile the abstract/discussion/conclusion and limitations, prepare the concise final version and reproducibility appendices, audit references and numerical claims, and provide the requested December 16 midweek Teams update ahead of the December 18 target submission. Preserve the earlier manuscript and immutable experimental artifacts.
 
 This is a documentation-only update. No experimental code, model checkpoint, protocol lock, probability cache, or manuscript is changed by this PR.
+
+
+---
+
+## Final numerical audit and manuscript reconciliation
+
+**Date:** 2026-12-16
+
+**Status:** All 70 planned training runs remain complete. Research Paper v2.2 contains 30 pages, including supplementary and reproducibility appendices. The December 16 audit reviewed saved experimental artifacts, predictions, ground-truth labels and classifier weights; no new model training was requested.
+
+### Audit scope and evidence
+
+The audit reviewed the principal official-split experiment (30 models), alternative-split test evaluation (20 models), validation-only structural ablations (20 additional models), paired bootstrap, classifier geometry and related-label diagnostics. The audit conversation reports agreement between the saved results and manuscript tables after recomputation, including the principal matched contrasts, per-label metrics and geometry/error associations. Retain the audit scripts and machine-readable comparison results in a subsequent repository update; this documentation entry alone is not executable evidence of every reported comparison.
+
+Two read-only Colab exports completed according to the supplied execution logs. Their downloaded archive SHA-256 values were independently recomputed during this documentation update:
+
+| Export | SHA-256 |
+|---|---|
+| Ground-truth labels (official test/validation and five alternative test partitions) | `917285bf3cbefab027ac11bd71d3b94761c198ccfd80e38336a07edcccce3fc1` |
+| Classifier weights (50 selected trained models and five initial states) | `adb60636505155e7557fdff0e8589fa8e658505dce58e3abc1b0c6fe15793fcd` |
+
+The operator's classifier export log reports 55/55 successful matrix exports, each of shape 28 x 768 and dtype float32, including checkpoint/source checks. This is not a new inference run or independent access to the full checkpoint files.
+
+### Independently repeated threshold-control check
+
+During preparation of this entry, the five E0 validation probability caches, official validation and test ground-truth arrays, five E0 test caches, and the original `final_test_metrics_cpu.json` were opened again. Per-label F1 was evaluated on the validation grid 0.05 through 0.95 in increments of 0.05; ties within absolute tolerance 1e-12 favoured the higher threshold. The selected thresholds were applied to saved test probabilities. All six aggregate metrics for each of the five seeds (30 values) matched the original test report exactly in this rerun.
+
+| Training seed | Test Tail Macro-F1, validation-selected per-label thresholds |
+|---:|---:|
+| 42 | 0.3979292260 |
+| 7 | 0.3536683567 |
+| 99 | 0.3661377110 |
+| 123 | 0.3994307402 |
+| 1234 | 0.3931606950 |
+
+The original E0 global-threshold mean is 0.3485195670725831 and the recomputed per-label-threshold mean is 0.3820653458049160. Their difference is +0.03354577873233294 (four decimal places: +0.0335). Four of five seeds improve. The manuscript's rounded endpoint values 0.3485 and 0.3821 are correct; the proposed change from +0.0336 to +0.0335 avoids subtracting already rounded means. The control demonstrates threshold adjustment, not probabilistic calibration or guaranteed improvement. No test labels were used to select the thresholds in this rerun.
+
+### Interpretation and remaining work
+
+The audit does not change the principal scientific conclusion: imbalance-aware classification provides the strongest consistent predictive benefit, while the proposed frequency-aware attractive structural regularizer does not establish a consistent additional benefit. The earlier cautions about historical test exposure, overlapping splits, fixed robustness training seed, descriptive geometry/error associations and lack of an equivalence margin remain applicable.
+
+The audit conversation also identified potential rank sensitivity when Spearman correlations are computed from rounded serialized differences; use full-precision underlying pair records rather than rounded differences when reproducing these correlations. This observation should be retained with the executable audit implementation.
+
+Remaining submission tasks: preserve and publish the audit code and comparison outputs; reconcile the final manuscript rounding and float placement; prepare a submission notebook with explicit safe execution controls without altering immutable experimental protocols; verify a clean execution path; update the repository with the final manuscript and notebook. Supervisor clarification of AI-use requirements is pending. Do not claim a fresh full training reproduction, independently rerun model inference, or final institutional approval.
+
+This PR changes documentation only. No notebook, manuscript, training code, model checkpoint, protocol lock, probability cache or experimental result is modified.
