@@ -6,7 +6,7 @@ This document describes how to verify the results reported in the paper using th
 
 ## 1. Entry point and validation status
 
-Use `08_goemotions_automatic_reproduction.ipynb` in Google Colab. The notebook is organized in execution order, with environment setup at the beginning, followed by input verification, experimental protocols, training, evaluation and diagnostics. It automatically detects the state of the experiment directory.
+Use [the current notebook](../notebook/08_goemotions_automatic_reproduction.ipynb) (`08_goemotions_automatic_reproduction.ipynb`) in Google Colab. The notebook is organized in execution order, with environment setup at the beginning, followed by input verification, experimental protocols, training, evaluation and diagnostics. It automatically detects the state of the experiment directory.
 
 | Procedure | Status as of 17 December 2026 |
 | --- | --- |

@@ -6,8 +6,8 @@ This repository contains the research code and documentation for an MSc AI Lab p
 
 | Deliverable | Current version |
 |---|---|
-| Research paper | [Research Paper V2.3 (PDF)](papers/AI_Lab_I_II%20-%20Research%20Paper%20V2.3.pdf) |
-| Colab notebook | [08_goemotions_automatic_reproduction.ipynb](notebooks/08_goemotions_automatic_reproduction.ipynb) |
+| Research paper | [Research Paper V2.3 (PDF)](paper/AI_Lab_I_II%20-%20Research%20Paper%20V2.3.pdf) |
+| Colab notebook | [08_goemotions_automatic_reproduction.ipynb](notebook/08_goemotions_automatic_reproduction.ipynb) · [Open in Colab](https://colab.research.google.com/github/RolandSandorNagy/lightweight-emotion-detection-from-text/blob/main/notebook/08_goemotions_automatic_reproduction.ipynb) |
 | Reproducibility | [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) |
 | Research history | [Research log](research_log.md) · [Archive](archive/README.md) |
 
@@ -74,8 +74,8 @@ The current title and scope follow the thesis topic submitted on 19 October 2026
 
 ## Repository contents
 
-- `notebooks/`: only the current, validated automatic notebook.
-- `papers/`: current manuscript (V2.3).
+- `notebook/`: only the current, validated automatic notebook.
+- `paper/`: current manuscript (V2.3).
 - [Reproducibility guide](docs/REPRODUCIBILITY.md): setup, artifact reuse, independent generation, experimental protocol, validation evidence and expected results.
 - `docs/`: methodology, literature-search corpus, literature review, and current protocol/status clarification.
 - `archive/`: earlier notebooks, manuscript drafts, early documents, exploratory plots, and the original proposal with its revision history.
@@ -83,7 +83,7 @@ The current title and scope follow the thesis topic submitted on 19 October 2026
 
 ## Reproducibility
 
-Open the [final automatic notebook](notebooks/08_goemotions_automatic_reproduction.ipynb) in Google Colab and follow the [reproducibility guide](docs/REPRODUCIBILITY.md). On a Drive containing the original paper artifacts, it verifies the saved results automatically without new training. On a genuinely empty experiment directory it is designed to generate missing artifacts with GPU training and persistent run-level checkpoints. It uses pinned upstream revisions, fixed seeds and immutable protocol locks. Saved-artifact replay is validated; complete independent retraining remains unvalidated. The original model checkpoints and probability caches are not included in this repository; replay requires access to the original Drive artifacts. A fresh reproduction can require 73 training runs across multiple Colab sessions.
+Open the [final automatic notebook](notebook/08_goemotions_automatic_reproduction.ipynb) in Google Colab and follow the [reproducibility guide](docs/REPRODUCIBILITY.md). On a Drive containing the original paper artifacts, it verifies the saved results automatically without new training. On a genuinely empty experiment directory it is designed to generate missing artifacts with GPU training and persistent run-level checkpoints. It uses pinned upstream revisions, fixed seeds and immutable protocol locks. Saved-artifact replay is validated; complete independent retraining remains unvalidated. The original model checkpoints and probability caches are not included in this repository; replay requires access to the original Drive artifacts. A fresh reproduction can require 73 training runs across multiple Colab sessions.
 
 ## License
 
