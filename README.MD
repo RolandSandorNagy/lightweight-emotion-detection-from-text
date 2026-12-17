@@ -32,7 +32,7 @@ Each configuration has five fixed seeds (42, 7, 99, 123, 1234), for 30 completed
 
 In E5, DB Loss acts in the classification objective and rarity weights act in the structural regularizer. The final shared structural coefficient is `beta = 0.01`, selected once on the designated E5 development run by validation Tail Macro-F1 and then fixed. Checkpoints and global thresholds are selected by validation Tail Macro-F1. Test data is not used for model, beta, or threshold selection.
 
-## Current status (2026-12-06)
+## Current status (2026-12-17)
 
 - The unified Colab notebook and hash-checked protocol locks define the experiment pipeline.
 - All 30 final training runs completed.
@@ -47,13 +47,15 @@ In E5, DB Loss acts in the classification objective and rarity weights act in th
 
 - Experiment 70 completed related-label error diagnostics using the 30 saved CPU test caches. Geometry changes were associated more strongly with absent-alternative scores than with substitution; related false-positive increases were observed, but substitution findings were support-sensitive and do not establish causal mediation.
 
-## Remaining analyses
+- Experiment 71 completed all five alternative stratified splits and 20 training/test runs (E0, E2, E3, E5). The alternative partitions overlap; their matched comparisons are descriptive robustness evidence, not independent external replications.
+- Research Paper V2.3 was delivered to the supervisor. Historical manuscript versions remain in the repository.
+- The final automatic notebook completed a full Colab CPU replay on 17 December 2026: 51 consecutive code cells, zero execution errors, all 11 published artifact fingerprints verified, without new model training or prediction inference. A complete independent fresh-Drive GPU reproduction has not yet been executed.
 
-1. Run the planned iterative-stratified split robustness analysis under a separately documented protocol.
-2. Verify the closest related work and finalize the literature synthesis.
-3. Integrate results, limitations, and pending analyses into the final paper/TDK report.
+## Further work
 
-See [the current protocol/status addendum](docs/current_protocol_status_addendum.md), [the research log](research_log.md), and the methodology document in `docs/` for details. The addendum clarifies the relationship between the frozen methodology, notebook implementation, and current results without changing the locked experiments.
+An independent end-to-end retraining on an empty Drive and any further manuscript revisions remain future work.
+
+See [the reproducibility guide](docs/REPRODUCIBILITY.md), [the protocol/status addendum](docs/current_protocol_status_addendum.md), [the split robustness protocol](docs/experiment_71_split_robustness_protocol.md), and [the research log](research_log.md) for detailed provenance.
 
 ## Research scope and historical documents
 
@@ -61,13 +63,14 @@ The current title and scope follow the thesis topic submitted on 19 October 2026
 
 ## Repository contents
 
-- `notebooks/`: unified reproducible experiment notebook and exploratory notebooks
+- [Final automatic notebook](notebooks/08_goemotions_automatic_reproduction.ipynb): authoritative executable workflow for Research Paper V2.3. Earlier notebooks are preserved for historical provenance.
+- [Reproducibility guide](docs/REPRODUCIBILITY.md): setup, artifact reuse, independent generation, experimental protocol, validation evidence and expected results.
 - `docs/`: methodology, literature-search corpus, literature review, ideas, and current protocol/status clarification
 - `research_log.md`: chronological experiment record
 
 ## Reproducibility
 
-The unified notebook pins the dataset and model revisions, verifies inputs and saved run artifacts with hashes, uses fixed seeds and immutable protocol locks, resumes completed runs, and separates CPU/GPU test-probability caches. The notebook is designed to be run in Google Colab with Drive mounted.
+Open the [final automatic notebook](notebooks/08_goemotions_automatic_reproduction.ipynb) in Google Colab and follow the [reproducibility guide](docs/REPRODUCIBILITY.md). On a Drive containing the original paper artifacts, it verifies the saved results automatically without new training. On a genuinely empty experiment directory it is designed to generate missing artifacts with GPU training and persistent run-level checkpoints. It uses pinned upstream revisions, fixed seeds and immutable protocol locks. Saved-artifact replay is validated; complete independent retraining remains unvalidated. The original model checkpoints and probability caches are not included in this repository; replay requires access to the original Drive artifacts. A fresh reproduction can require 73 training runs across multiple Colab sessions.
 
 ## License
 
