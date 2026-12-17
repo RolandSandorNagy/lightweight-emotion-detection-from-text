@@ -2,6 +2,17 @@
 
 This repository contains the research code and documentation for an MSc AI Lab project on multi-label emotion classification with GoEmotions.
 
+## Current research deliverables
+
+| Deliverable | Current version |
+|---|---|
+| Research paper | [Research Paper V2.3 (PDF)](papers/AI_Lab_I_II%20-%20Research%20Paper%20V2.3.pdf) |
+| Colab notebook | [08_goemotions_automatic_reproduction.ipynb](notebooks/08_goemotions_automatic_reproduction.ipynb) |
+| Reproducibility | [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) |
+| Research history | [Research log](research_log.md) · [Archive](archive/README.md) |
+
+Use the current notebook and manuscript above; earlier versions are preserved separately in the archive and are not the current protocol.
+
 ## Research question
 
 Can combining empirical and semantic emotion-label relationships with frequency-dependent structural regularization improve rare-emotion recognition beyond imbalance-aware training, and what trade-offs does it introduce in overall classification performance?
@@ -48,7 +59,7 @@ In E5, DB Loss acts in the classification objective and rarity weights act in th
 - Experiment 70 completed related-label error diagnostics using the 30 saved CPU test caches. Geometry changes were associated more strongly with absent-alternative scores than with substitution; related false-positive increases were observed, but substitution findings were support-sensitive and do not establish causal mediation.
 
 - Experiment 71 completed all five alternative stratified splits and 20 training/test runs (E0, E2, E3, E5). The alternative partitions overlap; their matched comparisons are descriptive robustness evidence, not independent external replications.
-- Research Paper V2.3 was delivered to the supervisor. Historical manuscript versions remain in the repository.
+- Research Paper V2.3 was delivered to the supervisor. Historical manuscript versions remain in [the archive](archive/papers/).
 - The final automatic notebook completed a full Colab CPU replay on 17 December 2026: 51 consecutive code cells, zero execution errors, all 11 published artifact fingerprints verified, without new model training or prediction inference. A complete independent fresh-Drive GPU reproduction has not yet been executed.
 
 ## Further work
@@ -59,14 +70,16 @@ See [the reproducibility guide](docs/REPRODUCIBILITY.md), [the protocol/status a
 
 ## Research scope and historical documents
 
-The current title and scope follow the thesis topic submitted on 19 October 2026. The April proposal and early interim summary reflect an earlier constraint-aware direction, not the current protocol. See [the scope and limitations note](docs/research_scope_and_limitations.md). No numerical non-inferiority margin for overall performance was fixed; report trade-offs descriptively.
+The current title and scope follow the thesis topic submitted on 19 October 2026. The [April proposal](archive/proposal/) and [early interim summary](archive/docs/interim_summary.md) reflect an earlier constraint-aware direction, not the current protocol. See [the scope and limitations note](docs/research_scope_and_limitations.md). No numerical non-inferiority margin for overall performance was fixed; report trade-offs descriptively.
 
 ## Repository contents
 
-- [Final automatic notebook](notebooks/08_goemotions_automatic_reproduction.ipynb): authoritative executable workflow for Research Paper V2.3. Earlier notebooks are preserved for historical provenance.
+- `notebooks/`: only the current, validated automatic notebook.
+- `papers/`: current manuscript (V2.3).
 - [Reproducibility guide](docs/REPRODUCIBILITY.md): setup, artifact reuse, independent generation, experimental protocol, validation evidence and expected results.
-- `docs/`: methodology, literature-search corpus, literature review, ideas, and current protocol/status clarification
-- `research_log.md`: chronological experiment record
+- `docs/`: methodology, literature-search corpus, literature review, and current protocol/status clarification.
+- `archive/`: earlier notebooks, manuscript drafts, early documents, exploratory plots, and the original proposal with its revision history.
+- `research_log.md`: chronological experiment record, retained at repository root.
 
 ## Reproducibility
 
